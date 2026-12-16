@@ -1,0 +1,120 @@
+
+// ShipSense 360
+// Phase 7.5 - Core KPI baseline reconciliation
+
+EVALUATE
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            (
+                "LOG-01", "Total Orders",
+                [Total Orders],
+                65752, 0
+            ),
+            (
+                "LOG-02", "Eligible Orders",
+                [Eligible Orders],
+                62897, 0
+            ),
+            (
+                "LOG-03", "Late Orders",
+                [Late Orders],
+                36048, 0
+            ),
+            (
+                "LOG-04", "Late Fulfillment Rate (%)",
+                ROUND([Late Fulfillment Rate] * 100, 4),
+                57.3127, 0.000000001
+            ),
+            (
+                "LOG-05", "Cancelled Orders",
+                [Cancelled Orders],
+                2855, 0
+            ),
+            (
+                "LOG-06", "Cancellation Rate (%)",
+                ROUND([Cancellation Rate] * 100, 4),
+                4.3421, 0.000000001
+            ),
+            (
+                "LOG-07", "Average Actual Shipping Days",
+                ROUND([Average Actual Shipping Days], 6),
+                3.501518, 0.000000001
+            ),
+            (
+                "LOG-08", "Average Scheduled Shipping Days",
+                ROUND([Average Scheduled Shipping Days], 6),
+                2.935625, 0.000000001
+            ),
+            (
+                "LOG-09", "Average Shipping Days Difference",
+                ROUND([Average Shipping Days Difference], 6),
+                0.565893, 0.000000001
+            ),
+            (
+                "LOG-10", "On-Schedule Rate (%)",
+                ROUND([On-Schedule Rate] * 100, 4),
+                18.6368, 0.000000001
+            ),
+            (
+                "LOG-11", "Early Fulfillment Rate (%)",
+                ROUND([Early Fulfillment Rate] * 100, 4),
+                24.0504, 0.000000001
+            ),
+            (
+                "COM-01", "Total Order Items",
+                [Total Order Items],
+                180519, 0
+            ),
+            (
+                "COM-02", "Total Quantity",
+                [Total Quantity],
+                384079, 0
+            ),
+            (
+                "COM-03", "Recorded Line Sales",
+                [Recorded Line Sales],
+                36784735.01340342, 0.0001
+            ),
+            (
+                "COM-04", "Recorded Discount Amount",
+                [Recorded Discount Amount],
+                3730378.402592481, 0.0001
+            ),
+            (
+                "COM-05", "Recorded Net Amount",
+                [Recorded Net Amount],
+                33054402.38023793, 0.0001
+            ),
+            (
+                "COM-06", "Recorded Item Profit",
+                [Recorded Item Profit],
+                3966902.9740503156, 0.0001
+            )
+        },
+        "KPI ID", [Value1],
+        "Measure", [Value2],
+        "Power BI Actual", [Value3],
+        "SQL Expected", [Value4],
+        "Tolerance", [Value5]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference",
+            [Power BI Actual] - [SQL Expected],
+        "Status",
+            IF(
+                NOT ISBLANK([Power BI Actual])
+                    &&
+                ABS(
+                    [Power BI Actual] - [SQL Expected]
+                ) <= [Tolerance],
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [KPI ID]

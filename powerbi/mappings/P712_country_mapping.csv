@@ -1,0 +1,165 @@
+﻿source_country,iso_alpha3,map_country_key,boundary_name,mapping_status
+Afganistán,AFG,AFG,Afghanistan,matched
+Albania,ALB,ALB,Albania,matched
+Alemania,DEU,DEU,Germany,matched
+Angola,AGO,AGO,Angola,matched
+Arabia Saudí,SAU,SAU,Saudi Arabia,matched
+Argelia,DZA,DZA,Algeria,matched
+Argentina,ARG,ARG,Argentina,matched
+Armenia,ARM,ARM,Armenia,matched
+Australia,AUS,AUS,Australia,matched
+Austria,AUT,AUT,Austria,matched
+Azerbaiyán,AZE,AZE,Azerbaijan,matched
+Bangladés,BGD,BGD,Bangladesh,matched
+Barbados,BRB,BRB,Barbados,matched
+Baréin,BHR,BHR,Bahrain,matched
+Bélgica,BEL,BEL,Belgium,matched
+Belice,BLZ,BLZ,Belize,matched
+Benín,BEN,BEN,Benin,matched
+Bielorrusia,BLR,BLR,Belarus,matched
+Bolivia,BOL,BOL,Bolivia,matched
+Bosnia y Herzegovina,BIH,BIH,Bosnia and Herzegovina,matched
+Botsuana,BWA,BWA,Botswana,matched
+Brasil,BRA,BRA,Brazil,matched
+Bulgaria,BGR,BGR,Bulgaria,matched
+Burkina Faso,BFA,BFA,Burkina Faso,matched
+Burundi,BDI,BDI,Burundi,matched
+Bután,BTN,BTN,Bhutan,matched
+Camboya,KHM,KHM,Cambodia,matched
+Camerún,CMR,CMR,Cameroon,matched
+Canada,CAN,CAN,Canada,matched
+Chad,TCD,TCD,Chad,matched
+Chile,CHL,CHL,Chile,matched
+China,CHN,CHN,China,matched
+Chipre,CYP,CYP,Cyprus,matched
+Colombia,COL,COL,Colombia,matched
+Corea del Sur,KOR,KOR,South Korea,matched
+Costa de Marfil,CIV,CIV,Ivory Coast,matched
+Costa Rica,CRI,CRI,Costa Rica,matched
+Croacia,HRV,HRV,Croatia,matched
+Cuba,CUB,CUB,Cuba,matched
+Dinamarca,DNK,DNK,Denmark,matched
+Ecuador,ECU,ECU,Ecuador,matched
+Egipto,EGY,EGY,Egypt,matched
+El Salvador,SLV,SLV,El Salvador,matched
+Emiratos Árabes Unidos,ARE,ARE,United Arab Emirates,matched
+Eritrea,ERI,ERI,Eritrea,matched
+Eslovaquia,SVK,SVK,Slovakia,matched
+Eslovenia,SVN,SVN,Slovenia,matched
+España,ESP,ESP,Spain,matched
+Estados Unidos,USA,USA,United States of America,matched
+Estonia,EST,EST,Estonia,matched
+Etiopía,ETH,ETH,Ethiopia,matched
+Filipinas,PHL,PHL,Philippines,matched
+Finlandia,FIN,FIN,Finland,matched
+Francia,FRA,FRA,France,matched
+Gabón,GAB,GAB,Gabon,matched
+Georgia,GEO,GEO,Georgia,matched
+Ghana,GHA,GHA,Ghana,matched
+Grecia,GRC,GRC,Greece,matched
+Guadalupe,GLP,GLP,Guadeloupe,matched
+Guatemala,GTM,GTM,Guatemala,matched
+Guayana Francesa,GUF,GUF,French Guiana,matched
+Guinea,GIN,GIN,Guinea,matched
+Guinea Ecuatorial,GNQ,GNQ,Equatorial Guinea,matched
+Guinea-Bissau,GNB,GNB,Guinea-Bissau,matched
+Guyana,GUY,GUY,Guyana,matched
+Haití,HTI,HTI,Haiti,matched
+Honduras,HND,HND,Honduras,matched
+Hong Kong,HKG,HKG,Hong Kong S.A.R.,matched
+Hungría,HUN,HUN,Hungary,matched
+India,IND,IND,India,matched
+Indonesia,IDN,IDN,Indonesia,matched
+Irak,IRQ,IRQ,Iraq,matched
+Irán,IRN,IRN,Iran,matched
+Irlanda,IRL,IRL,Ireland,matched
+Israel,ISR,ISR,Israel,matched
+Italia,ITA,ITA,Italy,matched
+Jamaica,JAM,JAM,Jamaica,matched
+Japón,JPN,JPN,Japan,matched
+Jordania,JOR,JOR,Jordan,matched
+Kazajistán,KAZ,KAZ,Kazakhstan,matched
+Kenia,KEN,KEN,Kenya,matched
+Kirguistán,KGZ,KGZ,Kyrgyzstan,matched
+Kuwait,KWT,KWT,Kuwait,matched
+Laos,LAO,LAO,Laos,matched
+Lesoto,LSO,LSO,Lesotho,matched
+Líbano,LBN,LBN,Lebanon,matched
+Liberia,LBR,LBR,Liberia,matched
+Libia,LBY,LBY,Libya,matched
+Lituania,LTU,LTU,Lithuania,matched
+Luxemburgo,LUX,LUX,Luxembourg,matched
+Macedonia,MKD,MKD,North Macedonia,matched
+Madagascar,MDG,MDG,Madagascar,matched
+Malasia,MYS,MYS,Malaysia,matched
+Mali,MLI,MLI,Mali,matched
+Marruecos,MAR,MAR,Morocco,matched
+Martinica,MTQ,MTQ,Martinique,matched
+Mauritania,MRT,MRT,Mauritania,matched
+México,MEX,MEX,Mexico,matched
+Moldavia,MDA,MDA,Moldova,matched
+Mongolia,MNG,MNG,Mongolia,matched
+Montenegro,MNE,MNE,Montenegro,matched
+Mozambique,MOZ,MOZ,Mozambique,matched
+Myanmar (Birmania),MMR,MMR,Myanmar,matched
+Namibia,NAM,NAM,Namibia,matched
+Nepal,NPL,NPL,Nepal,matched
+Nicaragua,NIC,NIC,Nicaragua,matched
+Níger,NER,NER,Niger,matched
+Nigeria,NGA,NGA,Nigeria,matched
+Noruega,NOR,NOR,Norway,matched
+Nueva Zelanda,NZL,NZL,New Zealand,matched
+Omán,OMN,OMN,Oman,matched
+Países Bajos,NLD,NLD,Netherlands,matched
+Pakistán,PAK,PAK,Pakistan,matched
+Panamá,PAN,PAN,Panama,matched
+Papúa Nueva Guinea,PNG,PNG,Papua New Guinea,matched
+Paraguay,PRY,PRY,Paraguay,matched
+Perú,PER,PER,Peru,matched
+Polonia,POL,POL,Poland,matched
+Portugal,PRT,PRT,Portugal,matched
+Qatar,QAT,QAT,Qatar,matched
+Reino Unido,GBR,GBR,United Kingdom,matched
+República Centroafricana,CAF,CAF,Central African Republic,matched
+República Checa,CZE,CZE,Czechia,matched
+República de Gambia,GMB,GMB,Gambia,matched
+República del Congo,COG,COG,Republic of the Congo,matched
+República Democrática del Congo,COD,COD,Democratic Republic of the Congo,matched
+República Dominicana,DOM,DOM,Dominican Republic,matched
+Ruanda,RWA,RWA,Rwanda,matched
+Rumania,ROU,ROU,Romania,matched
+Rusia,RUS,RUS,Russia,matched
+Sáhara Occidental,ESH,ESH,Western Sahara,matched
+Senegal,SEN,SEN,Senegal,matched
+Serbia,SRB,SRB,Republic of Serbia,matched
+Sierra Leona,SLE,SLE,Sierra Leone,matched
+Singapur,SGP,SGP,Singapore,matched
+Siria,SYR,SYR,Syria,matched
+Somalia,SOM,SOM,Somalia,matched
+Sri Lanka,LKA,LKA,Sri Lanka,matched
+Suazilandia,SWZ,SWZ,eSwatini,matched
+SudAfrica,ZAF,ZAF,South Africa,matched
+Sudán,SDN,SDN,Sudan,matched
+Sudán del Sur,SSD,SSD,South Sudan,matched
+Suecia,SWE,SWE,Sweden,matched
+Suiza,CHE,CHE,Switzerland,matched
+Surinam,SUR,SUR,Suriname,matched
+Tailandia,THA,THA,Thailand,matched
+Taiwán,TWN,TWN,Taiwan,matched
+Tanzania,TZA,TZA,Tanzania,matched
+Tayikistán,TJK,TJK,Tajikistan,matched
+Togo,TGO,TGO,Togo,matched
+Trinidad y Tobago,TTO,TTO,Trinidad and Tobago,matched
+Túnez,TUN,TUN,Tunisia,matched
+Turkmenistán,TKM,TKM,Turkmenistan,matched
+Turquía,TUR,TUR,Turkey,matched
+Ucrania,UKR,UKR,Ukraine,matched
+Uganda,UGA,UGA,Uganda,matched
+Uruguay,URY,URY,Uruguay,matched
+Uzbekistán,UZB,UZB,Uzbekistan,matched
+Venezuela,VEN,VEN,Venezuela,matched
+Vietnam,VNM,VNM,Vietnam,matched
+Yemen,YEM,YEM,Yemen,matched
+Yibuti,DJI,DJI,Djibouti,matched
+Zambia,ZMB,ZMB,Zambia,matched
+Zimbabue,ZWE,ZWE,Zimbabwe,matched

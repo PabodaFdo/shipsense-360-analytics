@@ -1,0 +1,18 @@
+
+EVALUATE
+VAR CountryOrders =
+    SUMMARIZECOLUMNS(
+        DimDestination[order_country],
+        "OrderCount", [Total Orders]
+    )
+RETURN
+    SELECTCOLUMNS(
+        FILTER(
+            CountryOrders,
+            [OrderCount] > 0
+        ),
+        "Country", DimDestination[order_country],
+        "Total Orders", [OrderCount]
+    )
+ORDER BY
+    [Country] ASC

@@ -1,0 +1,283 @@
+table DimDate
+	lineageTag: 4637e888-40e5-4552-bd6f-e441ced32ec7
+	dataCategory: Time
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: c417e6f3-665e-4377-85f4-69327e39fac7
+		summarizeBy: none
+		sourceColumn: full_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f49e073-44d6-4427-a62f-1651af66d2ed
+		summarizeBy: none
+		sourceColumn: Year
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		lineageTag: a73c2980-76c6-48e8-8870-b82a3d25ff5d
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d3a8faef-a475-431a-abc6-c6206a056c39
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: ce5ce776-f43e-4c18-9c5e-adf3bb22da03
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Number'
+
+		changedProperty = IsHidden
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c62fe58b-4672-4816-bf7a-c4d5db3aad45
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: a1a41a77-5de2-425a-acf7-e1581d6379e2
+		summarizeBy: none
+		sourceColumn: Year Month
+		sortByColumn: 'Year Month Sort'
+
+		changedProperty = IsHidden
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43f42396-7152-4bd7-aa4f-5a5dccf7b9e0
+		summarizeBy: none
+		sourceColumn: Year Month Sort
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: df84b31f-b338-4a88-9e0c-34eaaf717037
+		summarizeBy: none
+		sourceColumn: Day
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	hierarchy 'Calendar Hierarchy'
+		lineageTag: eb778d06-9002-4556-b79d-0137ddb78f7c
+
+		level Year
+			lineageTag: 51323b6b-57f9-4ceb-ba9f-db9d0a3467a7
+			column: Year
+
+		level Quarter
+			lineageTag: 8295c683-3ab8-49c4-ab17-8a354e9a833e
+			column: Quarter
+
+		level Month
+			lineageTag: 09ce308d-9ce5-40f3-b626-75c91eef4924
+			column: 'Month Name'
+
+		level Date
+			lineageTag: af06d262-a5c8-46f8-b705-3b60538cc84a
+			column: full_date
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(
+				        PostgreSQL.Database("localhost:5432", "shipsense360"),
+				        "SELECT
+				            full_date
+				        FROM warehouse.dim_date
+				        WHERE full_date IS NOT NULL",
+				        null,
+				        [EnableFolding = true]
+				    ),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"full_date", type date}
+				        },
+				        "en-GB"
+				    ),
+				
+				    SourceDates = TypedColumns[full_date],
+				
+				    Dates =
+				        if List.IsEmpty(SourceDates) then
+				            error "Source calendar is empty."
+				        else
+				            SourceDates,
+				
+				    FirstDate = List.Min(Dates),
+				
+				    LastDate = List.Max(Dates),
+				
+				    CalendarStart = Date.StartOfYear(FirstDate),
+				
+				    CalendarEnd = Date.EndOfYear(LastDate),
+				
+				    ValidatedDates =
+				        if List.Count(Dates) <>
+				            List.Count(List.Distinct(Dates))
+				            or List.Count(Dates) <>
+				                Duration.Days(LastDate - FirstDate) + 1
+				        then
+				            error "Source calendar contains duplicates or gaps."
+				        else
+				            Dates,
+				
+				    BeforeDates = List.Dates(
+				        CalendarStart,
+				        Duration.Days(FirstDate - CalendarStart),
+				        #duration(1, 0, 0, 0)
+				    ),
+				
+				    AfterDates = List.Dates(
+				        Date.AddDays(LastDate, 1),
+				        Duration.Days(CalendarEnd - LastDate),
+				        #duration(1, 0, 0, 0)
+				    ),
+				
+				    Calendar = Table.FromColumns(
+				        {
+				            List.Combine(
+				                {
+				                    BeforeDates,
+				                    ValidatedDates,
+				                    AfterDates
+				                }
+				            )
+				        },
+				        type table [full_date = date]
+				    ),
+				
+				    AddYear = Table.AddColumn(
+				        Calendar,
+				        "Year",
+				        each Date.Year([full_date]),
+				        Int64.Type
+				    ),
+				
+				    AddQuarter = Table.AddColumn(
+				        AddYear,
+				        "Quarter",
+				        each "Q" & Text.From(
+				            Date.QuarterOfYear([full_date]),
+				            "en-GB"
+				        ),
+				        type text
+				    ),
+				
+				    AddMonthNumber = Table.AddColumn(
+				        AddQuarter,
+				        "Month Number",
+				        each Date.Month([full_date]),
+				        Int64.Type
+				    ),
+				
+				    AddMonthName = Table.AddColumn(
+				        AddMonthNumber,
+				        "Month Name",
+				        each Date.ToText(
+				            [full_date],
+				            [Format = "MMMM", Culture = "en-GB"]
+				        ),
+				        type text
+				    ),
+				
+				    AddMonthStart = Table.AddColumn(
+				        AddMonthName,
+				        "Month Start",
+				        each Date.StartOfMonth([full_date]),
+				        type date
+				    ),
+				
+				    AddYearMonth = Table.AddColumn(
+				        AddMonthStart,
+				        "Year Month",
+				        each Date.ToText(
+				            [full_date],
+				            [Format = "yyyy-MM", Culture = "en-GB"]
+				        ),
+				        type text
+				    ),
+				
+				    AddYearMonthSort = Table.AddColumn(
+				        AddYearMonth,
+				        "Year Month Sort",
+				        each [Year] * 100 + [Month Number],
+				        Int64.Type
+				    ),
+				
+				    AddDay = Table.AddColumn(
+				        AddYearMonthSort,
+				        "Day",
+				        each Date.Day([full_date]),
+				        Int64.Type
+				    ),
+				
+				    SortedCalendar = Table.Sort(
+				        AddDay,
+				        {{"full_date", Order.Ascending}}
+				    )
+				in
+				    SortedCalendar
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

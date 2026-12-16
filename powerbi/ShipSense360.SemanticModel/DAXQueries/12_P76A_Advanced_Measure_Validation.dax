@@ -1,0 +1,141 @@
+
+// ============================================================
+// ShipSense 360 - V3.0
+// Phase 7.6A - Advanced descriptive measure validation
+// Reference: validated Phase 5 and Phase 6 findings
+// ============================================================
+
+EVALUATE
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            (
+                "LOG-A01", "On-Schedule Orders",
+                [On-Schedule Orders],
+                11722, 0
+            ),
+            (
+                "LOG-A02", "Early Orders",
+                [Early Orders],
+                15127, 0
+            ),
+            (
+                "LOG-A03", "Consistent Cancelled Orders",
+                [Consistent Cancelled Orders],
+                2855, 0
+            ),
+            (
+                "LOG-A04", "Unknown Outcome Orders",
+                [Unknown Outcome Orders],
+                0, 0
+            ),
+            (
+                "LOG-A05", "Conflicting Outcome Orders",
+                [Conflicting Outcome Orders],
+                0, 0
+            ),
+            (
+                "LOG-A06", "Total Actual Shipping Days",
+                [Total Actual Shipping Days],
+                220235, 0
+            ),
+            (
+                "LOG-A07", "Total Scheduled Shipping Days",
+                [Total Scheduled Shipping Days],
+                184642, 0
+            ),
+            (
+                "LOG-A08", "Total Shipping Days Difference",
+                [Total Shipping Days Difference],
+                35593, 0
+            ),
+            (
+                "LOG-A09", "Severe Late Orders",
+                [Severe Late Orders],
+                4908, 0
+            ),
+            (
+                "LOG-A10", "Positive Delay Days",
+                [Positive Delay Days],
+                58330, 0
+            ),
+            (
+                "LOG-A11", "Severe Late Share (%)",
+                ROUND([Severe Late Share] * 100, 4),
+                13.6152, 0.000000001
+            ),
+            (
+                "COM-A01", "Distinct Commercial Orders",
+                [Distinct Commercial Orders],
+                65752, 0
+            ),
+            (
+                "COM-A02", "Discount-to-Sales Ratio (%)",
+                ROUND([Recorded Discount-to-Sales Ratio] * 100, 4),
+                10.1411, 0.000000001
+            ),
+            (
+                "COM-A03", "Profit-to-Net Ratio (%)",
+                ROUND([Recorded Profit-to-Net Ratio] * 100, 4),
+                12.0011, 0.000000001
+            ),
+            (
+                "COM-A04", "Average Recorded Sales per Order",
+                ROUND([Average Recorded Sales per Order], 4),
+                559.4466, 0.000000001
+            ),
+            (
+                "COM-A05", "Average Recorded Profit per Order",
+                ROUND([Average Recorded Profit per Order], 4),
+                60.3313, 0.000000001
+            ),
+            (
+                "COM-A06", "Negative-Profit Items",
+                [Negative-Profit Items],
+                33784, 0
+            ),
+            (
+                "COM-A07", "Negative-Profit Item Rate (%)",
+                ROUND([Negative-Profit Item Rate] * 100, 4),
+                18.7149, 0.000000001
+            ),
+            (
+                "COM-A08", "Positive Recorded Profit",
+                ROUND([Positive Recorded Profit], 4),
+                7850450.3198, 0.0001
+            ),
+            (
+                "COM-A09", "Absolute Negative Profit",
+                ROUND([Absolute Negative Profit], 4),
+                3883547.3458, 0.0001
+            ),
+            (
+                "COM-A10", "Positive Profit Offset Ratio (%)",
+                ROUND([Positive Profit Offset Ratio] * 100, 4),
+                49.4691, 0.000000001
+            )
+        },
+        "Measure ID", [Value1],
+        "Measure", [Value2],
+        "Actual", [Value3],
+        "Expected", [Value4],
+        "Tolerance", [Value5]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference",
+            [Actual] - [Expected],
+        "Status",
+            IF(
+                NOT ISBLANK([Actual])
+                    &&
+                ABS([Actual] - [Expected]) <= [Tolerance],
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Measure ID]

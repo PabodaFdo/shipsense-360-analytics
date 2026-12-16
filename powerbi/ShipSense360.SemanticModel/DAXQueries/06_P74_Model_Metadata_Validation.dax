@@ -1,0 +1,215 @@
+
+// ============================================================
+// ShipSense 360 - V3.0
+// Phase 7.4B - Combined Model Metadata Validation
+// Expected result: 14/14 PASS
+// ============================================================
+
+EVALUATE
+
+VAR ModelColumns =
+    FILTER(
+        INFO.VIEW.COLUMNS(),
+        [DataCategory] <> "RowNumber"
+    )
+
+VAR NonAdditiveColumns =
+    FILTER(
+        ModelColumns,
+        RIGHT([Name], 4) = "_key"
+            ||
+        [Name] IN {
+            "order_id",
+            "product_id",
+            "category_id",
+            "department_id"
+        }
+            ||
+        (
+            [Table] = "DimDate"
+                &&
+            [Name] IN {
+                "Year",
+                "Month Number",
+                "Year Month Sort",
+                "Day"
+            }
+        )
+    )
+
+// Identify the non-additive columns by their metadata IDs.
+
+VAR TargetIDs =
+    SELECTCOLUMNS(
+        NonAdditiveColumns,
+        "ColumnID", [ID]
+    )
+
+// SummarizeBy = 2 represents Don't summarize.
+
+VAR DontSummarizeCount =
+    COALESCE(
+        COUNTROWS(
+            FILTER(
+                INFO.COLUMNS(),
+                [ID] IN TargetIDs
+                    &&
+                [SummarizeBy] = 2
+            )
+        ),
+        0
+    )
+
+// Define the expected semantic model metadata.
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            (
+                "Total Model Columns",
+                COUNTROWS(ModelColumns),
+                65
+            ),
+            (
+                "Hidden Columns",
+                COUNTROWS(
+                    FILTER(
+                        ModelColumns,
+                        [IsHidden] = TRUE()
+                    )
+                ),
+                48
+            ),
+            (
+                "Visible Columns",
+                COUNTROWS(
+                    FILTER(
+                        ModelColumns,
+                        [IsHidden] = FALSE()
+                    )
+                ),
+                17
+            ),
+            (
+                "Hidden Fact Columns",
+                COUNTROWS(
+                    FILTER(
+                        ModelColumns,
+                        [Table] IN {
+                            "FactLogistics",
+                            "FactCommercial"
+                        }
+                            &&
+                        [IsHidden] = TRUE()
+                    )
+                ),
+                36
+            ),
+            (
+                "Non-additive Target Columns",
+                COUNTROWS(NonAdditiveColumns),
+                26
+            ),
+            (
+                "Don't Summarize Columns",
+                DontSummarizeCount,
+                26
+            ),
+            (
+                "Date Table Key",
+                COUNTROWS(
+                    FILTER(
+                        ModelColumns,
+                        [Table] = "DimDate"
+                            &&
+                        [Name] = "full_date"
+                            &&
+                        [IsKey] = TRUE()
+                    )
+                ),
+                1
+            ),
+            (
+                "Month Name Sorting",
+                COUNTROWS(
+                    FILTER(
+                        ModelColumns,
+                        [Table] = "DimDate"
+                            &&
+                        [Name] = "Month Name"
+                            &&
+                        [SortByColumn] = "Month Number"
+                    )
+                ),
+                1
+            ),
+            (
+                "Year Month Sorting",
+                COUNTROWS(
+                    FILTER(
+                        ModelColumns,
+                        [Table] = "DimDate"
+                            &&
+                        [Name] = "Year Month"
+                            &&
+                        [SortByColumn] = "Year Month Sort"
+                    )
+                ),
+                1
+            ),
+            (
+                "Country Data Category",
+                COUNTROWS(
+                    FILTER(
+                        ModelColumns,
+                        [Table] = "DimDestination"
+                            &&
+                        [Name] = "order_country"
+                            &&
+                        [DataCategory] = "Country"
+                    )
+                ),
+                1
+            ),
+            (
+                "Calendar Rows",
+                COUNTROWS(DimDate),
+                1461
+            ),
+            (
+                "Relationship Count",
+                COUNTROWS(INFO.VIEW.RELATIONSHIPS()),
+                15
+            ),
+            (
+                "Logistics Rows",
+                COUNTROWS(FactLogistics),
+                65752
+            ),
+            (
+                "Commercial Rows",
+                COUNTROWS(FactCommercial),
+                180519
+            )
+        },
+        "Validation Check", [Value1],
+        "Actual", COALESCE([Value2], 0),
+        "Expected", [Value3]
+    )
+
+// Compare actual metadata against expected values.
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference",
+            [Actual] - [Expected],
+        "Status",
+            IF(
+                [Actual] == [Expected],
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Validation Check]

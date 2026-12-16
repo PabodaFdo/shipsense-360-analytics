@@ -1,0 +1,11 @@
+EVALUATE
+
+GROUPBY(
+    INFO.VIEW.MEASURES(),
+    [Table],
+    [DisplayFolder],
+    "Measure Count",
+    COUNTX(CURRENTGROUP(), 1)
+)
+
+ORDER BY [Table], [DisplayFolder]

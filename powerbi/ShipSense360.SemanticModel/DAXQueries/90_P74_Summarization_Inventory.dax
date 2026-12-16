@@ -1,0 +1,32 @@
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(
+        INFO.VIEW.COLUMNS(),
+        [DataCategory] <> "RowNumber"
+        &&
+        (
+            RIGHT([Name], 4) = "_key"
+            ||
+            [Name] IN {
+                "order_id",
+                "product_id",
+                "category_id",
+                "department_id"
+            }
+            ||
+            (
+                [Table] = "DimDate"
+                && [Name] IN {
+                    "Year",
+                    "Month Number",
+                    "Year Month Sort",
+                    "Day"
+                }
+            )
+        )
+    ),
+    "Table", [Table],
+    "Column", [Name],
+    "Summarization", [SummarizeBy]
+)
+ORDER BY [Table], [Column]

@@ -1,0 +1,69 @@
+
+EVALUATE
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            (
+                "Order Population Partition",
+                [Eligible Orders]
+                    + [Consistent Cancelled Orders]
+                    + [Unknown Outcome Orders]
+                    + [Conflicting Outcome Orders],
+                [Total Orders],
+                0
+            ),
+            (
+                "Eligible Outcome Partition",
+                [Late Orders]
+                    + [On-Schedule Orders]
+                    + [Early Orders],
+                [Eligible Orders],
+                0
+            ),
+            (
+                "Shipping Duration Reconciliation",
+                [Total Actual Shipping Days]
+                    - [Total Scheduled Shipping Days],
+                [Total Shipping Days Difference],
+                0
+            ),
+            (
+                "Eligible Fulfillment Rate Total",
+                [Late Fulfillment Rate]
+                    + [On-Schedule Rate]
+                    + [Early Fulfillment Rate],
+                1,
+                0.000000001
+            ),
+            (
+                "Recorded Profit Decomposition",
+                [Positive Recorded Profit]
+                    - [Absolute Negative Profit],
+                [Recorded Item Profit],
+                0.0001
+            )
+        },
+        "Validation Check", [Value1],
+        "Actual", [Value2],
+        "Expected", [Value3],
+        "Tolerance", [Value4]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference", [Actual] - [Expected],
+        "Status",
+            IF(
+                NOT ISBLANK([Actual])
+                    &&
+                NOT ISBLANK([Expected])
+                    &&
+                ABS([Actual] - [Expected]) <= [Tolerance],
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Validation Check]

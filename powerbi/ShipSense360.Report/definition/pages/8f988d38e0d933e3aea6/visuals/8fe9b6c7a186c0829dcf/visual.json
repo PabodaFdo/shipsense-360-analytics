@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "8fe9b6c7a186c0829dcf",
+  "position": {
+    "x": 234,
+    "y": 964,
+    "z": 20000,
+    "height": 32,
+    "width": 1344,
+    "tabOrder": 20000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Source: DataCo | Order-date basis: Jan 2015 – Jan 2018 | Historical fulfillment outcomes"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

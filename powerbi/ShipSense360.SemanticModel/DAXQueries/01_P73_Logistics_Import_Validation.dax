@@ -1,0 +1,97 @@
+
+// ShipSense 360
+// Phase 7.3 - Logistics import validation
+// Reconstructed from verified checkpoint evidence.
+
+EVALUATE
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            ("Total Rows",
+                COUNTROWS(FactLogistics), 65752),
+
+            ("Distinct Orders",
+                DISTINCTCOUNT(FactLogistics[order_id]), 65752),
+
+            ("Order Count",
+                SUM(FactLogistics[order_count]), 65752),
+
+            ("Eligible Orders",
+                SUM(FactLogistics[eligible_order_count]), 62897),
+
+            ("Late Orders",
+                SUM(FactLogistics[late_order_count]), 36048),
+
+            ("Cancelled Orders",
+                SUM(FactLogistics[cancelled_order_count]), 2855),
+
+            ("On-Schedule Orders",
+                SUM(FactLogistics[on_schedule_order_count]), 11722),
+
+            ("Early Orders",
+                SUM(FactLogistics[early_order_count]), 15127),
+
+            ("Consistent Cancelled Orders",
+                SUM(FactLogistics[consistent_cancelled_order_count]), 2855),
+
+            ("Unknown Outcome Orders",
+                SUM(FactLogistics[unknown_outcome_order_count]), 0),
+
+            ("Conflicting Outcome Orders",
+                SUM(FactLogistics[conflicting_outcome_order_count]), 0),
+
+            ("Total Actual Shipping Days",
+                SUM(FactLogistics[eligible_actual_shipping_days]), 220235),
+
+            ("Total Scheduled Shipping Days",
+                SUM(FactLogistics[eligible_scheduled_shipping_days]), 184642),
+
+            ("Total Shipping Days Difference",
+                SUM(FactLogistics[eligible_shipping_days_difference]), 35593),
+
+            ("Blank Actual Shipping Days",
+                COALESCE(
+                    COUNTBLANK(FactLogistics[eligible_actual_shipping_days]),
+                    0
+                ), 2855),
+
+            ("Blank Scheduled Shipping Days",
+                COALESCE(
+                    COUNTBLANK(FactLogistics[eligible_scheduled_shipping_days]),
+                    0
+                ), 2855),
+
+            ("Blank Shipping Days Difference",
+                COALESCE(
+                    COUNTBLANK(FactLogistics[eligible_shipping_days_difference]),
+                    0
+                ), 2855),
+
+            ("Blank Order IDs",
+                COALESCE(COUNTBLANK(FactLogistics[order_id]), 0), 0),
+
+            ("Blank Order Dates",
+                COALESCE(COUNTBLANK(FactLogistics[order_date]), 0), 0),
+
+            ("Blank Shipping Dates",
+                COALESCE(COUNTBLANK(FactLogistics[shipping_date]), 0), 0)
+        },
+        "Validation Check", [Value1],
+        "Actual", [Value2],
+        "Expected", [Value3]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference", [Actual] - [Expected],
+        "Status",
+            IF(
+                [Actual] == [Expected],
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Validation Check]

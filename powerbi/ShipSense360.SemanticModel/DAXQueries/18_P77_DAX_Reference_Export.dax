@@ -1,0 +1,3368 @@
+// ShipSense 360 V3.0 | Phase 7.7B
+// Matches sql/queries/24_powerbi_sql_reference.sql.
+// Read-only DAX query. 17 scenarios, 584 aggregate comparisons.
+// NULL is an explicit BLANK marker; numeric text uses invariant decimal notation.
+// No order IDs are exported.
+DEFINE
+    VAR SampleProductKey =
+        CALCULATE(
+            MIN(FactCommercial[product_key]),
+            FactCommercial[product_key] <> 0
+        )
+    VAR FebruaryProductKey =
+        CALCULATE(
+            MIN(FactCommercial[product_key]),
+            FactCommercial[product_key] <> 0,
+            FactCommercial[shipping_date] >= DATE(2018, 2, 1),
+            FactCommercial[shipping_date] < DATE(2018, 3, 1)
+        )
+
+    // S01: Unfiltered baseline
+    VAR S01 =
+        SELECTCOLUMNS(
+            {
+                (
+                    "LOG-01", "Total Orders",
+                    VAR MetricValue = [Total Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-02", "Eligible Orders",
+                    VAR MetricValue = [Eligible Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-03", "Late Orders",
+                    VAR MetricValue = [Late Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-04", "Late Fulfillment Rate",
+                    VAR MetricValue = [Late Fulfillment Rate]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-05", "Cancelled Orders",
+                    VAR MetricValue = [Cancelled Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-06", "Cancellation Rate",
+                    VAR MetricValue = [Cancellation Rate]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-07", "Average Actual Shipping Days",
+                    VAR MetricValue = [Average Actual Shipping Days]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-08", "Average Scheduled Shipping Days",
+                    VAR MetricValue = [Average Scheduled Shipping Days]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-09", "Average Shipping Days Difference",
+                    VAR MetricValue = [Average Shipping Days Difference]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-10", "On-Schedule Rate",
+                    VAR MetricValue = [On-Schedule Rate]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-11", "Early Fulfillment Rate",
+                    VAR MetricValue = [Early Fulfillment Rate]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-01", "Total Order Items",
+                    VAR MetricValue = [Total Order Items]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-02", "Total Quantity",
+                    VAR MetricValue = [Total Quantity]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-03", "Recorded Line Sales",
+                    VAR MetricValue = [Recorded Line Sales]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-04", "Recorded Discount Amount",
+                    VAR MetricValue = [Recorded Discount Amount]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-05", "Recorded Net Amount",
+                    VAR MetricValue = [Recorded Net Amount]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-06", "Recorded Item Profit",
+                    VAR MetricValue = [Recorded Item Profit]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A01", "On-Schedule Orders",
+                    VAR MetricValue = [On-Schedule Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A02", "Early Orders",
+                    VAR MetricValue = [Early Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A03", "Consistent Cancelled Orders",
+                    VAR MetricValue = [Consistent Cancelled Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A04", "Unknown Outcome Orders",
+                    VAR MetricValue = [Unknown Outcome Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A05", "Conflicting Outcome Orders",
+                    VAR MetricValue = [Conflicting Outcome Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A06", "Total Actual Shipping Days",
+                    VAR MetricValue = [Total Actual Shipping Days]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A07", "Total Scheduled Shipping Days",
+                    VAR MetricValue = [Total Scheduled Shipping Days]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A08", "Total Shipping Days Difference",
+                    VAR MetricValue = [Total Shipping Days Difference]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A09", "Severe Late Orders",
+                    VAR MetricValue = [Severe Late Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A10", "Positive Delay Days",
+                    VAR MetricValue = [Positive Delay Days]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "LOG-A11", "Severe Late Share",
+                    VAR MetricValue = [Severe Late Share]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A01", "Distinct Commercial Orders",
+                    VAR MetricValue = [Distinct Commercial Orders]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A02", "Recorded Discount-to-Sales Ratio",
+                    VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A03", "Recorded Profit-to-Net Ratio",
+                    VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A04", "Average Recorded Sales per Order",
+                    VAR MetricValue = [Average Recorded Sales per Order]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A05", "Average Recorded Profit per Order",
+                    VAR MetricValue = [Average Recorded Profit per Order]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A06", "Negative-Profit Items",
+                    VAR MetricValue = [Negative-Profit Items]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A07", "Negative-Profit Item Rate",
+                    VAR MetricValue = [Negative-Profit Item Rate]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A08", "Positive Recorded Profit",
+                    VAR MetricValue = [Positive Recorded Profit]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A09", "Absolute Negative Profit",
+                    VAR MetricValue = [Absolute Negative Profit]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-A10", "Positive Profit Offset Ratio",
+                    VAR MetricValue = [Positive Profit Offset Ratio]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-C01", "Items per Commercial Order",
+                    VAR MetricValue = [Items per Commercial Order]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-C02", "Units per Commercial Order",
+                    VAR MetricValue = [Units per Commercial Order]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-C03", "Units per Item",
+                    VAR MetricValue = [Units per Item]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                ),
+                (
+                    "COM-C04", "Recorded Sales per Unit",
+                    VAR MetricValue = [Recorded Sales per Unit]
+                    RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                )
+            },
+            "scenario_id", "S01",
+            "scenario_name", "Unfiltered baseline",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S02: Second Class
+    VAR S02 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Total Orders",
+                        VAR MetricValue = [Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Eligible Orders",
+                        VAR MetricValue = [Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Late Orders",
+                        VAR MetricValue = [Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Late Fulfillment Rate",
+                        VAR MetricValue = [Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Cancelled Orders",
+                        VAR MetricValue = [Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Cancellation Rate",
+                        VAR MetricValue = [Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Average Actual Shipping Days",
+                        VAR MetricValue = [Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Average Scheduled Shipping Days",
+                        VAR MetricValue = [Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Average Shipping Days Difference",
+                        VAR MetricValue = [Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "On-Schedule Rate",
+                        VAR MetricValue = [On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Early Fulfillment Rate",
+                        VAR MetricValue = [Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A01", "On-Schedule Orders",
+                        VAR MetricValue = [On-Schedule Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A02", "Early Orders",
+                        VAR MetricValue = [Early Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A03", "Consistent Cancelled Orders",
+                        VAR MetricValue = [Consistent Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A04", "Unknown Outcome Orders",
+                        VAR MetricValue = [Unknown Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A05", "Conflicting Outcome Orders",
+                        VAR MetricValue = [Conflicting Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A06", "Total Actual Shipping Days",
+                        VAR MetricValue = [Total Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A07", "Total Scheduled Shipping Days",
+                        VAR MetricValue = [Total Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A08", "Total Shipping Days Difference",
+                        VAR MetricValue = [Total Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A09", "Severe Late Orders",
+                        VAR MetricValue = [Severe Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A10", "Positive Delay Days",
+                        VAR MetricValue = [Positive Delay Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A11", "Severe Late Share",
+                        VAR MetricValue = [Severe Late Share]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({"Second Class"}, DimShippingMode[shipping_mode])
+            ),
+            "scenario_id", "S02",
+            "scenario_name", "Second Class",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "Second Class",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S03: Europe
+    VAR S03 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Total Orders",
+                        VAR MetricValue = [Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Eligible Orders",
+                        VAR MetricValue = [Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Late Orders",
+                        VAR MetricValue = [Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Late Fulfillment Rate",
+                        VAR MetricValue = [Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Cancelled Orders",
+                        VAR MetricValue = [Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Cancellation Rate",
+                        VAR MetricValue = [Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Average Actual Shipping Days",
+                        VAR MetricValue = [Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Average Scheduled Shipping Days",
+                        VAR MetricValue = [Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Average Shipping Days Difference",
+                        VAR MetricValue = [Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "On-Schedule Rate",
+                        VAR MetricValue = [On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Early Fulfillment Rate",
+                        VAR MetricValue = [Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A01", "On-Schedule Orders",
+                        VAR MetricValue = [On-Schedule Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A02", "Early Orders",
+                        VAR MetricValue = [Early Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A03", "Consistent Cancelled Orders",
+                        VAR MetricValue = [Consistent Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A04", "Unknown Outcome Orders",
+                        VAR MetricValue = [Unknown Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A05", "Conflicting Outcome Orders",
+                        VAR MetricValue = [Conflicting Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A06", "Total Actual Shipping Days",
+                        VAR MetricValue = [Total Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A07", "Total Scheduled Shipping Days",
+                        VAR MetricValue = [Total Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A08", "Total Shipping Days Difference",
+                        VAR MetricValue = [Total Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A09", "Severe Late Orders",
+                        VAR MetricValue = [Severe Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A10", "Positive Delay Days",
+                        VAR MetricValue = [Positive Delay Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A11", "Severe Late Share",
+                        VAR MetricValue = [Severe Late Share]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({"Europe"}, DimDestination[market])
+            ),
+            "scenario_id", "S03",
+            "scenario_name", "Europe",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "Europe",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S04: Western Europe
+    VAR S04 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Total Orders",
+                        VAR MetricValue = [Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Eligible Orders",
+                        VAR MetricValue = [Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Late Orders",
+                        VAR MetricValue = [Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Late Fulfillment Rate",
+                        VAR MetricValue = [Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Cancelled Orders",
+                        VAR MetricValue = [Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Cancellation Rate",
+                        VAR MetricValue = [Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Average Actual Shipping Days",
+                        VAR MetricValue = [Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Average Scheduled Shipping Days",
+                        VAR MetricValue = [Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Average Shipping Days Difference",
+                        VAR MetricValue = [Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "On-Schedule Rate",
+                        VAR MetricValue = [On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Early Fulfillment Rate",
+                        VAR MetricValue = [Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A01", "On-Schedule Orders",
+                        VAR MetricValue = [On-Schedule Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A02", "Early Orders",
+                        VAR MetricValue = [Early Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A03", "Consistent Cancelled Orders",
+                        VAR MetricValue = [Consistent Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A04", "Unknown Outcome Orders",
+                        VAR MetricValue = [Unknown Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A05", "Conflicting Outcome Orders",
+                        VAR MetricValue = [Conflicting Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A06", "Total Actual Shipping Days",
+                        VAR MetricValue = [Total Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A07", "Total Scheduled Shipping Days",
+                        VAR MetricValue = [Total Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A08", "Total Shipping Days Difference",
+                        VAR MetricValue = [Total Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A09", "Severe Late Orders",
+                        VAR MetricValue = [Severe Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A10", "Positive Delay Days",
+                        VAR MetricValue = [Positive Delay Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A11", "Severe Late Share",
+                        VAR MetricValue = [Severe Late Share]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({"Western Europe"}, DimDestination[order_region])
+            ),
+            "scenario_id", "S04",
+            "scenario_name", "Western Europe",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "Western Europe",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S05: Consumer
+    VAR S05 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Total Orders",
+                        VAR MetricValue = [Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Eligible Orders",
+                        VAR MetricValue = [Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Late Orders",
+                        VAR MetricValue = [Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Late Fulfillment Rate",
+                        VAR MetricValue = [Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Cancelled Orders",
+                        VAR MetricValue = [Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Cancellation Rate",
+                        VAR MetricValue = [Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Average Actual Shipping Days",
+                        VAR MetricValue = [Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Average Scheduled Shipping Days",
+                        VAR MetricValue = [Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Average Shipping Days Difference",
+                        VAR MetricValue = [Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "On-Schedule Rate",
+                        VAR MetricValue = [On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Early Fulfillment Rate",
+                        VAR MetricValue = [Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A01", "On-Schedule Orders",
+                        VAR MetricValue = [On-Schedule Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A02", "Early Orders",
+                        VAR MetricValue = [Early Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A03", "Consistent Cancelled Orders",
+                        VAR MetricValue = [Consistent Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A04", "Unknown Outcome Orders",
+                        VAR MetricValue = [Unknown Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A05", "Conflicting Outcome Orders",
+                        VAR MetricValue = [Conflicting Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A06", "Total Actual Shipping Days",
+                        VAR MetricValue = [Total Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A07", "Total Scheduled Shipping Days",
+                        VAR MetricValue = [Total Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A08", "Total Shipping Days Difference",
+                        VAR MetricValue = [Total Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A09", "Severe Late Orders",
+                        VAR MetricValue = [Severe Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A10", "Positive Delay Days",
+                        VAR MetricValue = [Positive Delay Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A11", "Severe Late Share",
+                        VAR MetricValue = [Severe Late Share]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({"Consumer"}, DimCustomerSegment[customer_segment])
+            ),
+            "scenario_id", "S05",
+            "scenario_name", "Consumer",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "Consumer",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S06: Representative product
+    VAR S06 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Product-Aware Total Orders",
+                        VAR MetricValue = [Product-Aware Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Product-Aware Eligible Orders",
+                        VAR MetricValue = [Product-Aware Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Product-Aware Late Orders",
+                        VAR MetricValue = [Product-Aware Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Product-Aware Late Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Product-Aware Cancelled Orders",
+                        VAR MetricValue = [Product-Aware Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Product-Aware Cancellation Rate",
+                        VAR MetricValue = [Product-Aware Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Product-Aware Average Actual Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Product-Aware Average Scheduled Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Product-Aware Average Shipping Days Difference",
+                        VAR MetricValue = [Product-Aware Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "Product-Aware On-Schedule Rate",
+                        VAR MetricValue = [Product-Aware On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Product-Aware Early Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({SampleProductKey}, DimProduct[product_key])
+            ),
+            "scenario_id", "S06",
+            "scenario_name", "Representative product",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", IF(ISBLANK(SampleProductKey), "NULL", FORMAT(SampleProductKey, "0", "en-US")),
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S07: Electronics 13
+    VAR S07 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Product-Aware Total Orders",
+                        VAR MetricValue = [Product-Aware Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Product-Aware Eligible Orders",
+                        VAR MetricValue = [Product-Aware Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Product-Aware Late Orders",
+                        VAR MetricValue = [Product-Aware Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Product-Aware Late Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Product-Aware Cancelled Orders",
+                        VAR MetricValue = [Product-Aware Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Product-Aware Cancellation Rate",
+                        VAR MetricValue = [Product-Aware Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Product-Aware Average Actual Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Product-Aware Average Scheduled Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Product-Aware Average Shipping Days Difference",
+                        VAR MetricValue = [Product-Aware Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "Product-Aware On-Schedule Rate",
+                        VAR MetricValue = [Product-Aware On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Product-Aware Early Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({13}, DimProduct[category_id])
+            ),
+            "scenario_id", "S07",
+            "scenario_name", "Electronics 13",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "13",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S08: Electronics 37
+    VAR S08 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Product-Aware Total Orders",
+                        VAR MetricValue = [Product-Aware Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Product-Aware Eligible Orders",
+                        VAR MetricValue = [Product-Aware Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Product-Aware Late Orders",
+                        VAR MetricValue = [Product-Aware Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Product-Aware Late Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Product-Aware Cancelled Orders",
+                        VAR MetricValue = [Product-Aware Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Product-Aware Cancellation Rate",
+                        VAR MetricValue = [Product-Aware Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Product-Aware Average Actual Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Product-Aware Average Scheduled Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Product-Aware Average Shipping Days Difference",
+                        VAR MetricValue = [Product-Aware Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "Product-Aware On-Schedule Rate",
+                        VAR MetricValue = [Product-Aware On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Product-Aware Early Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({37}, DimProduct[category_id])
+            ),
+            "scenario_id", "S08",
+            "scenario_name", "Electronics 37",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "37",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S09: Both Electronics categories
+    VAR S09 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Product-Aware Total Orders",
+                        VAR MetricValue = [Product-Aware Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Product-Aware Eligible Orders",
+                        VAR MetricValue = [Product-Aware Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Product-Aware Late Orders",
+                        VAR MetricValue = [Product-Aware Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Product-Aware Late Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Product-Aware Cancelled Orders",
+                        VAR MetricValue = [Product-Aware Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Product-Aware Cancellation Rate",
+                        VAR MetricValue = [Product-Aware Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Product-Aware Average Actual Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Product-Aware Average Scheduled Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Product-Aware Average Shipping Days Difference",
+                        VAR MetricValue = [Product-Aware Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "Product-Aware On-Schedule Rate",
+                        VAR MetricValue = [Product-Aware On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Product-Aware Early Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({13, 37}, DimProduct[category_id])
+            ),
+            "scenario_id", "S09",
+            "scenario_name", "Both Electronics categories",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "13,37",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S10: January 2018 order date
+    VAR S10 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Total Orders",
+                        VAR MetricValue = [Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Eligible Orders",
+                        VAR MetricValue = [Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Late Orders",
+                        VAR MetricValue = [Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Late Fulfillment Rate",
+                        VAR MetricValue = [Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Cancelled Orders",
+                        VAR MetricValue = [Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Cancellation Rate",
+                        VAR MetricValue = [Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Average Actual Shipping Days",
+                        VAR MetricValue = [Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Average Scheduled Shipping Days",
+                        VAR MetricValue = [Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Average Shipping Days Difference",
+                        VAR MetricValue = [Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "On-Schedule Rate",
+                        VAR MetricValue = [On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Early Fulfillment Rate",
+                        VAR MetricValue = [Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A01", "On-Schedule Orders",
+                        VAR MetricValue = [On-Schedule Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A02", "Early Orders",
+                        VAR MetricValue = [Early Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A03", "Consistent Cancelled Orders",
+                        VAR MetricValue = [Consistent Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A04", "Unknown Outcome Orders",
+                        VAR MetricValue = [Unknown Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A05", "Conflicting Outcome Orders",
+                        VAR MetricValue = [Conflicting Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A06", "Total Actual Shipping Days",
+                        VAR MetricValue = [Total Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A07", "Total Scheduled Shipping Days",
+                        VAR MetricValue = [Total Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A08", "Total Shipping Days Difference",
+                        VAR MetricValue = [Total Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A09", "Severe Late Orders",
+                        VAR MetricValue = [Severe Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A10", "Positive Delay Days",
+                        VAR MetricValue = [Positive Delay Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A11", "Severe Late Share",
+                        VAR MetricValue = [Severe Late Share]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 1, 1) && DimDate[full_date] < DATE(2018, 2, 1))
+            ),
+            "scenario_id", "S10",
+            "scenario_name", "January 2018 order date",
+            "date_role", "ORDER",
+            "date_from", "2018-01-01",
+            "date_to_exclusive", "2018-02-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S11: February 2018 shipping date
+    VAR S11 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Shipping Date - Total Orders",
+                        VAR MetricValue = [Shipping Date - Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Shipping Date - Eligible Orders",
+                        VAR MetricValue = [Shipping Date - Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Shipping Date - Late Orders",
+                        VAR MetricValue = [Shipping Date - Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Shipping Date - Late Fulfillment Rate",
+                        VAR MetricValue = [Shipping Date - Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Shipping Date - Cancelled Orders",
+                        VAR MetricValue = [Shipping Date - Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Shipping Date - Cancellation Rate",
+                        VAR MetricValue = [Shipping Date - Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Shipping Date - Average Actual Shipping Days",
+                        VAR MetricValue = [Shipping Date - Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Shipping Date - Average Scheduled Shipping Days",
+                        VAR MetricValue = [Shipping Date - Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Shipping Date - Average Shipping Days Difference",
+                        VAR MetricValue = [Shipping Date - Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "Shipping Date - On-Schedule Rate",
+                        VAR MetricValue = [Shipping Date - On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Shipping Date - Early Fulfillment Rate",
+                        VAR MetricValue = [Shipping Date - Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Shipping Date - Total Order Items",
+                        VAR MetricValue = [Shipping Date - Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Shipping Date - Total Quantity",
+                        VAR MetricValue = [Shipping Date - Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Shipping Date - Recorded Line Sales",
+                        VAR MetricValue = [Shipping Date - Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Shipping Date - Recorded Discount Amount",
+                        VAR MetricValue = [Shipping Date - Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Shipping Date - Recorded Net Amount",
+                        VAR MetricValue = [Shipping Date - Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Shipping Date - Recorded Item Profit",
+                        VAR MetricValue = [Shipping Date - Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 2, 1) && DimDate[full_date] < DATE(2018, 3, 1))
+            ),
+            "scenario_id", "S11",
+            "scenario_name", "February 2018 shipping date",
+            "date_role", "SHIPPING",
+            "date_from", "2018-02-01",
+            "date_to_exclusive", "2018-03-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S12: February 2018 order date
+    VAR S12 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Total Orders",
+                        VAR MetricValue = [Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Eligible Orders",
+                        VAR MetricValue = [Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Late Orders",
+                        VAR MetricValue = [Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Late Fulfillment Rate",
+                        VAR MetricValue = [Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Cancelled Orders",
+                        VAR MetricValue = [Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Cancellation Rate",
+                        VAR MetricValue = [Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Average Actual Shipping Days",
+                        VAR MetricValue = [Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Average Scheduled Shipping Days",
+                        VAR MetricValue = [Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Average Shipping Days Difference",
+                        VAR MetricValue = [Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "On-Schedule Rate",
+                        VAR MetricValue = [On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Early Fulfillment Rate",
+                        VAR MetricValue = [Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A01", "On-Schedule Orders",
+                        VAR MetricValue = [On-Schedule Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A02", "Early Orders",
+                        VAR MetricValue = [Early Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A03", "Consistent Cancelled Orders",
+                        VAR MetricValue = [Consistent Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A04", "Unknown Outcome Orders",
+                        VAR MetricValue = [Unknown Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A05", "Conflicting Outcome Orders",
+                        VAR MetricValue = [Conflicting Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A06", "Total Actual Shipping Days",
+                        VAR MetricValue = [Total Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A07", "Total Scheduled Shipping Days",
+                        VAR MetricValue = [Total Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A08", "Total Shipping Days Difference",
+                        VAR MetricValue = [Total Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A09", "Severe Late Orders",
+                        VAR MetricValue = [Severe Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A10", "Positive Delay Days",
+                        VAR MetricValue = [Positive Delay Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A11", "Severe Late Share",
+                        VAR MetricValue = [Severe Late Share]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 2, 1) && DimDate[full_date] < DATE(2018, 3, 1))
+            ),
+            "scenario_id", "S12",
+            "scenario_name", "February 2018 order date",
+            "date_role", "ORDER",
+            "date_from", "2018-02-01",
+            "date_to_exclusive", "2018-03-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S13: January Europe Standard Class Consumer
+    VAR S13 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Total Orders",
+                        VAR MetricValue = [Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Eligible Orders",
+                        VAR MetricValue = [Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Late Orders",
+                        VAR MetricValue = [Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Late Fulfillment Rate",
+                        VAR MetricValue = [Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Cancelled Orders",
+                        VAR MetricValue = [Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Cancellation Rate",
+                        VAR MetricValue = [Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Average Actual Shipping Days",
+                        VAR MetricValue = [Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Average Scheduled Shipping Days",
+                        VAR MetricValue = [Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Average Shipping Days Difference",
+                        VAR MetricValue = [Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "On-Schedule Rate",
+                        VAR MetricValue = [On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Early Fulfillment Rate",
+                        VAR MetricValue = [Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A01", "On-Schedule Orders",
+                        VAR MetricValue = [On-Schedule Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A02", "Early Orders",
+                        VAR MetricValue = [Early Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A03", "Consistent Cancelled Orders",
+                        VAR MetricValue = [Consistent Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A04", "Unknown Outcome Orders",
+                        VAR MetricValue = [Unknown Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A05", "Conflicting Outcome Orders",
+                        VAR MetricValue = [Conflicting Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A06", "Total Actual Shipping Days",
+                        VAR MetricValue = [Total Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A07", "Total Scheduled Shipping Days",
+                        VAR MetricValue = [Total Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A08", "Total Shipping Days Difference",
+                        VAR MetricValue = [Total Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A09", "Severe Late Orders",
+                        VAR MetricValue = [Severe Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A10", "Positive Delay Days",
+                        VAR MetricValue = [Positive Delay Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A11", "Severe Late Share",
+                        VAR MetricValue = [Severe Late Share]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 1, 1) && DimDate[full_date] < DATE(2018, 2, 1)),
+                TREATAS({"Standard Class"}, DimShippingMode[shipping_mode]),
+                TREATAS({"Europe"}, DimDestination[market]),
+                TREATAS({"Consumer"}, DimCustomerSegment[customer_segment])
+            ),
+            "scenario_id", "S13",
+            "scenario_name", "January Europe Standard Class Consumer",
+            "date_role", "ORDER",
+            "date_from", "2018-01-01",
+            "date_to_exclusive", "2018-02-01",
+            "shipping_mode", "Standard Class",
+            "market", "Europe",
+            "order_region", "NULL",
+            "customer_segment", "Consumer",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S14: Unknown product key
+    VAR S14 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Product-Aware Total Orders",
+                        VAR MetricValue = [Product-Aware Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Product-Aware Eligible Orders",
+                        VAR MetricValue = [Product-Aware Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Product-Aware Late Orders",
+                        VAR MetricValue = [Product-Aware Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Product-Aware Late Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Product-Aware Cancelled Orders",
+                        VAR MetricValue = [Product-Aware Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Product-Aware Cancellation Rate",
+                        VAR MetricValue = [Product-Aware Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Product-Aware Average Actual Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Product-Aware Average Scheduled Shipping Days",
+                        VAR MetricValue = [Product-Aware Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Product-Aware Average Shipping Days Difference",
+                        VAR MetricValue = [Product-Aware Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "Product-Aware On-Schedule Rate",
+                        VAR MetricValue = [Product-Aware On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Product-Aware Early Fulfillment Rate",
+                        VAR MetricValue = [Product-Aware Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({0}, DimProduct[product_key])
+            ),
+            "scenario_id", "S14",
+            "scenario_name", "Unknown product key",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "0",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S15: Shipping canceled outcome
+    VAR S15 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Total Orders",
+                        VAR MetricValue = [Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Eligible Orders",
+                        VAR MetricValue = [Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Late Orders",
+                        VAR MetricValue = [Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Late Fulfillment Rate",
+                        VAR MetricValue = [Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Cancelled Orders",
+                        VAR MetricValue = [Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Cancellation Rate",
+                        VAR MetricValue = [Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Average Actual Shipping Days",
+                        VAR MetricValue = [Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Average Scheduled Shipping Days",
+                        VAR MetricValue = [Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Average Shipping Days Difference",
+                        VAR MetricValue = [Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "On-Schedule Rate",
+                        VAR MetricValue = [On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Early Fulfillment Rate",
+                        VAR MetricValue = [Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Total Order Items",
+                        VAR MetricValue = [Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Total Quantity",
+                        VAR MetricValue = [Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Recorded Line Sales",
+                        VAR MetricValue = [Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Recorded Discount Amount",
+                        VAR MetricValue = [Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Recorded Net Amount",
+                        VAR MetricValue = [Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Recorded Item Profit",
+                        VAR MetricValue = [Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A01", "On-Schedule Orders",
+                        VAR MetricValue = [On-Schedule Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A02", "Early Orders",
+                        VAR MetricValue = [Early Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A03", "Consistent Cancelled Orders",
+                        VAR MetricValue = [Consistent Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A04", "Unknown Outcome Orders",
+                        VAR MetricValue = [Unknown Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A05", "Conflicting Outcome Orders",
+                        VAR MetricValue = [Conflicting Outcome Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A06", "Total Actual Shipping Days",
+                        VAR MetricValue = [Total Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A07", "Total Scheduled Shipping Days",
+                        VAR MetricValue = [Total Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A08", "Total Shipping Days Difference",
+                        VAR MetricValue = [Total Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A09", "Severe Late Orders",
+                        VAR MetricValue = [Severe Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A10", "Positive Delay Days",
+                        VAR MetricValue = [Positive Delay Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-A11", "Severe Late Share",
+                        VAR MetricValue = [Severe Late Share]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A01", "Distinct Commercial Orders",
+                        VAR MetricValue = [Distinct Commercial Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A02", "Recorded Discount-to-Sales Ratio",
+                        VAR MetricValue = [Recorded Discount-to-Sales Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A03", "Recorded Profit-to-Net Ratio",
+                        VAR MetricValue = [Recorded Profit-to-Net Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A04", "Average Recorded Sales per Order",
+                        VAR MetricValue = [Average Recorded Sales per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A05", "Average Recorded Profit per Order",
+                        VAR MetricValue = [Average Recorded Profit per Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A06", "Negative-Profit Items",
+                        VAR MetricValue = [Negative-Profit Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A07", "Negative-Profit Item Rate",
+                        VAR MetricValue = [Negative-Profit Item Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A08", "Positive Recorded Profit",
+                        VAR MetricValue = [Positive Recorded Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A09", "Absolute Negative Profit",
+                        VAR MetricValue = [Absolute Negative Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-A10", "Positive Profit Offset Ratio",
+                        VAR MetricValue = [Positive Profit Offset Ratio]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C01", "Items per Commercial Order",
+                        VAR MetricValue = [Items per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C02", "Units per Commercial Order",
+                        VAR MetricValue = [Units per Commercial Order]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C03", "Units per Item",
+                        VAR MetricValue = [Units per Item]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-C04", "Recorded Sales per Unit",
+                        VAR MetricValue = [Recorded Sales per Unit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                TREATAS({"Shipping canceled"}, DimFulfillmentOutcome[delivery_status_source])
+            ),
+            "scenario_id", "S15",
+            "scenario_name", "Shipping canceled outcome",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "Shipping canceled",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S16: February shipping and product
+    VAR S16 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Shipping Date - Total Orders",
+                        VAR MetricValue = [Shipping Date - Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Shipping Date - Eligible Orders",
+                        VAR MetricValue = [Shipping Date - Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Shipping Date - Late Orders",
+                        VAR MetricValue = [Shipping Date - Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Shipping Date - Late Fulfillment Rate",
+                        VAR MetricValue = [Shipping Date - Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Shipping Date - Cancelled Orders",
+                        VAR MetricValue = [Shipping Date - Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Shipping Date - Cancellation Rate",
+                        VAR MetricValue = [Shipping Date - Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Shipping Date - Average Actual Shipping Days",
+                        VAR MetricValue = [Shipping Date - Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Shipping Date - Average Scheduled Shipping Days",
+                        VAR MetricValue = [Shipping Date - Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Shipping Date - Average Shipping Days Difference",
+                        VAR MetricValue = [Shipping Date - Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "Shipping Date - On-Schedule Rate",
+                        VAR MetricValue = [Shipping Date - On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Shipping Date - Early Fulfillment Rate",
+                        VAR MetricValue = [Shipping Date - Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Shipping Date - Total Order Items",
+                        VAR MetricValue = [Shipping Date - Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Shipping Date - Total Quantity",
+                        VAR MetricValue = [Shipping Date - Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Shipping Date - Recorded Line Sales",
+                        VAR MetricValue = [Shipping Date - Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Shipping Date - Recorded Discount Amount",
+                        VAR MetricValue = [Shipping Date - Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Shipping Date - Recorded Net Amount",
+                        VAR MetricValue = [Shipping Date - Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Shipping Date - Recorded Item Profit",
+                        VAR MetricValue = [Shipping Date - Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 2, 1) && DimDate[full_date] < DATE(2018, 3, 1)),
+                TREATAS({FebruaryProductKey}, DimProduct[product_key])
+            ),
+            "scenario_id", "S16",
+            "scenario_name", "February shipping and product",
+            "date_role", "SHIPPING",
+            "date_from", "2018-02-01",
+            "date_to_exclusive", "2018-03-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", IF(ISBLANK(FebruaryProductKey), "NULL", FORMAT(FebruaryProductKey, "0", "en-US")),
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    // S17: January 2018 shipping date
+    VAR S17 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+                {
+                    (
+                        "LOG-01", "Shipping Date - Total Orders",
+                        VAR MetricValue = [Shipping Date - Total Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-02", "Shipping Date - Eligible Orders",
+                        VAR MetricValue = [Shipping Date - Eligible Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-03", "Shipping Date - Late Orders",
+                        VAR MetricValue = [Shipping Date - Late Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-04", "Shipping Date - Late Fulfillment Rate",
+                        VAR MetricValue = [Shipping Date - Late Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-05", "Shipping Date - Cancelled Orders",
+                        VAR MetricValue = [Shipping Date - Cancelled Orders]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-06", "Shipping Date - Cancellation Rate",
+                        VAR MetricValue = [Shipping Date - Cancellation Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-07", "Shipping Date - Average Actual Shipping Days",
+                        VAR MetricValue = [Shipping Date - Average Actual Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-08", "Shipping Date - Average Scheduled Shipping Days",
+                        VAR MetricValue = [Shipping Date - Average Scheduled Shipping Days]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-09", "Shipping Date - Average Shipping Days Difference",
+                        VAR MetricValue = [Shipping Date - Average Shipping Days Difference]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-10", "Shipping Date - On-Schedule Rate",
+                        VAR MetricValue = [Shipping Date - On-Schedule Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "LOG-11", "Shipping Date - Early Fulfillment Rate",
+                        VAR MetricValue = [Shipping Date - Early Fulfillment Rate]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-01", "Shipping Date - Total Order Items",
+                        VAR MetricValue = [Shipping Date - Total Order Items]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-02", "Shipping Date - Total Quantity",
+                        VAR MetricValue = [Shipping Date - Total Quantity]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-03", "Shipping Date - Recorded Line Sales",
+                        VAR MetricValue = [Shipping Date - Recorded Line Sales]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-04", "Shipping Date - Recorded Discount Amount",
+                        VAR MetricValue = [Shipping Date - Recorded Discount Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-05", "Shipping Date - Recorded Net Amount",
+                        VAR MetricValue = [Shipping Date - Recorded Net Amount]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    ),
+                    (
+                        "COM-06", "Shipping Date - Recorded Item Profit",
+                        VAR MetricValue = [Shipping Date - Recorded Item Profit]
+                        RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))
+                    )
+                },
+                FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 1, 1) && DimDate[full_date] < DATE(2018, 2, 1))
+            ),
+            "scenario_id", "S17",
+            "scenario_name", "January 2018 shipping date",
+            "date_role", "SHIPPING",
+            "date_from", "2018-01-01",
+            "date_to_exclusive", "2018-02-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+EVALUATE
+    UNION(S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16, S17)
+ORDER BY [scenario_id], [metric_id]

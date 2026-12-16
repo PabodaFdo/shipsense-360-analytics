@@ -1,0 +1,225 @@
+
+// ============================================================
+// ShipSense 360 - V3.0
+// Phase 7.6D - Final measure metadata validation
+// Expected: 78/78 measures pass
+// ============================================================
+
+EVALUATE
+
+VAR CoreMeasures =
+    SELECTCOLUMNS(
+        {
+            ("Total Orders", "FactLogistics", "#,##0"),
+            ("Eligible Orders", "FactLogistics", "#,##0"),
+            ("Late Orders", "FactLogistics", "#,##0"),
+            ("Late Fulfillment Rate", "FactLogistics", "0.00%"),
+            ("Cancelled Orders", "FactLogistics", "#,##0"),
+            ("Cancellation Rate", "FactLogistics", "0.00%"),
+            ("Average Actual Shipping Days", "FactLogistics", "0.00"),
+            ("Average Scheduled Shipping Days", "FactLogistics", "0.00"),
+            ("Average Shipping Days Difference", "FactLogistics", "0.00"),
+            ("On-Schedule Rate", "FactLogistics", "0.00%"),
+            ("Early Fulfillment Rate", "FactLogistics", "0.00%"),
+            ("Total Order Items", "FactCommercial", "#,##0"),
+            ("Total Quantity", "FactCommercial", "#,##0"),
+            ("Recorded Line Sales", "FactCommercial", "#,##0.00"),
+            ("Recorded Discount Amount", "FactCommercial", "#,##0.00"),
+            ("Recorded Net Amount", "FactCommercial", "#,##0.00"),
+            ("Recorded Item Profit", "FactCommercial", "#,##0.00")
+        },
+        "Measure", [Value1],
+        "Home Table", [Value2],
+        "Expected Folder", "Core KPIs",
+        "Expected Format", [Value3]
+    )
+
+VAR AdvancedMeasures =
+    SELECTCOLUMNS(
+        {
+            ("On-Schedule Orders", "FactLogistics", "Supporting KPIs", "#,##0"),
+            ("Early Orders", "FactLogistics", "Supporting KPIs", "#,##0"),
+            ("Consistent Cancelled Orders", "FactLogistics", "Supporting KPIs", "#,##0"),
+            ("Unknown Outcome Orders", "FactLogistics", "Supporting KPIs", "#,##0"),
+            ("Conflicting Outcome Orders", "FactLogistics", "Supporting KPIs", "#,##0"),
+            ("Total Actual Shipping Days", "FactLogistics", "Supporting KPIs", "#,##0"),
+            ("Total Scheduled Shipping Days", "FactLogistics", "Supporting KPIs", "#,##0"),
+            ("Total Shipping Days Difference", "FactLogistics", "Supporting KPIs", "#,##0"),
+
+            ("Severe Late Orders", "FactLogistics", "Delay Severity", "#,##0"),
+            ("Positive Delay Days", "FactLogistics", "Delay Severity", "#,##0"),
+            ("Severe Late Share", "FactLogistics", "Delay Severity", "0.00%"),
+
+            ("Distinct Commercial Orders", "FactCommercial", "Commercial Efficiency", "#,##0"),
+            ("Recorded Discount-to-Sales Ratio", "FactCommercial", "Commercial Efficiency", "0.00%"),
+            ("Recorded Profit-to-Net Ratio", "FactCommercial", "Commercial Efficiency", "0.00%"),
+            ("Average Recorded Sales per Order", "FactCommercial", "Commercial Efficiency", "#,##0.00"),
+            ("Average Recorded Profit per Order", "FactCommercial", "Commercial Efficiency", "#,##0.00"),
+
+            ("Negative-Profit Items", "FactCommercial", "Profitability Diagnostics", "#,##0"),
+            ("Negative-Profit Item Rate", "FactCommercial", "Profitability Diagnostics", "0.00%"),
+            ("Positive Recorded Profit", "FactCommercial", "Profitability Diagnostics", "#,##0.00"),
+            ("Absolute Negative Profit", "FactCommercial", "Profitability Diagnostics", "#,##0.00"),
+            ("Positive Profit Offset Ratio", "FactCommercial", "Profitability Diagnostics", "0.00%"),
+
+            ("Order Share of All Geographies", "FactLogistics", "Contribution Analysis", "0.00%"),
+            ("Late Order Share of All Geographies", "FactLogistics", "Contribution Analysis", "0.00%"),
+            ("Recorded Sales Share of All Products", "FactCommercial", "Contribution Analysis", "0.00%"),
+            ("Recorded Sales Share of All Geographies", "FactCommercial", "Contribution Analysis", "0.00%"),
+
+            ("Items per Commercial Order", "FactCommercial", "Order Composition", "0.00"),
+            ("Units per Commercial Order", "FactCommercial", "Order Composition", "0.00"),
+            ("Units per Item", "FactCommercial", "Order Composition", "0.00"),
+            ("Recorded Sales per Unit", "FactCommercial", "Order Composition", "#,##0.00"),
+
+            ("Previous Month Orders", "FactLogistics", "Monthly Comparisons", "#,##0"),
+            ("Orders MoM Change", "FactLogistics", "Monthly Comparisons", "0.00%"),
+            ("Previous Month Recorded Sales", "FactCommercial", "Monthly Comparisons", "#,##0.00"),
+            ("Recorded Sales MoM Change", "FactCommercial", "Monthly Comparisons", "0.00%")
+        },
+        "Measure", [Value1],
+        "Home Table", [Value2],
+        "Expected Folder", [Value3],
+        "Expected Format", [Value4]
+    )
+
+VAR ProductAwareMeasures =
+    SELECTCOLUMNS(
+        FILTER(
+            CoreMeasures,
+            [Home Table] = "FactLogistics"
+        ),
+        "Measure", "Product-Aware " & [Measure],
+        "Home Table", [Home Table],
+        "Expected Folder", "Product-Aware Logistics",
+        "Expected Format", [Expected Format]
+    )
+
+VAR ShippingDateMeasures =
+    SELECTCOLUMNS(
+        CoreMeasures,
+        "Measure", "Shipping Date - " & [Measure],
+        "Home Table", [Home Table],
+        "Expected Folder", "Shipping Date KPIs",
+        "Expected Format", [Expected Format]
+    )
+
+VAR ExpectedMeasures =
+    UNION(
+        CoreMeasures,
+        AdvancedMeasures,
+        ProductAwareMeasures,
+        ShippingDateMeasures
+    )
+
+VAR RawMetadata =
+    INFO.MEASURES()
+
+VAR ViewMetadata =
+    INFO.VIEW.MEASURES()
+
+VAR Checks =
+    ADDCOLUMNS(
+        ExpectedMeasures,
+        "Pass Flag",
+            VAR MeasureName = [Measure]
+            VAR ExpectedHome = [Home Table]
+            VAR ExpectedFolder = [Expected Folder]
+            VAR ExpectedFormat = [Expected Format]
+
+            VAR RawMatches =
+                COUNTROWS(
+                    FILTER(
+                        RawMetadata,
+                        [Name] = MeasureName
+                            && [DisplayFolder] = ExpectedFolder
+                            && [FormatString] = ExpectedFormat
+                            && [IsHidden] = FALSE()
+                            && LEN(COALESCE([ErrorMessage], "")) = 0
+                    )
+                )
+
+            VAR TableMatches =
+                COUNTROWS(
+                    FILTER(
+                        ViewMetadata,
+                        [Name] = MeasureName
+                            && [Table] = ExpectedHome
+                    )
+                )
+
+            RETURN
+                IF(
+                    RawMatches = 1
+                        && TableMatches = 1,
+                    1,
+                    0
+                )
+    )
+
+VAR ExpectedCount =
+    COUNTROWS(ExpectedMeasures)
+
+VAR ActualCount =
+    COUNTROWS(RawMetadata)
+
+VAR PassedCount =
+    SUMX(Checks, [Pass Flag])
+
+VAR FailedMeasures =
+    FILTER(
+        Checks,
+        [Pass Flag] = 0
+    )
+
+VAR UnexpectedMeasures =
+    EXCEPT(
+        SELECTCOLUMNS(
+            RawMetadata,
+            "Measure", [Name]
+        ),
+        SELECTCOLUMNS(
+            ExpectedMeasures,
+            "Measure", [Measure]
+        )
+    )
+
+VAR UnexpectedCount =
+    COALESCE(
+        COUNTROWS(UnexpectedMeasures),
+        0
+    )
+
+RETURN
+    ROW(
+        "Expected Measures", ExpectedCount,
+        "Actual Measures", ActualCount,
+        "Passed", PassedCount,
+        "Failed", ExpectedCount - PassedCount,
+        "Unexpected", UnexpectedCount,
+        "Failed Measure Names",
+            CONCATENATEX(
+                FailedMeasures,
+                [Measure],
+                "; ",
+                [Measure],
+                ASC
+            ),
+        "Unexpected Measure Names",
+            CONCATENATEX(
+                UnexpectedMeasures,
+                [Measure],
+                "; ",
+                [Measure],
+                ASC
+            ),
+        "Status",
+            IF(
+                ExpectedCount = 78
+                    && ActualCount = 78
+                    && PassedCount = 78
+                    && UnexpectedCount = 0,
+                "PASS",
+                "FAIL"
+            )
+    )

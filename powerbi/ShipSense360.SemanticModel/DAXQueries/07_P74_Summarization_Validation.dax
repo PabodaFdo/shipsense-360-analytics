@@ -1,0 +1,71 @@
+
+// ShipSense 360
+// Phase 7.4B - Summarization validation
+
+EVALUATE
+
+VAR TargetColumns =
+    FILTER(
+        INFO.VIEW.COLUMNS(),
+        [DataCategory] <> "RowNumber"
+        &&
+        (
+            RIGHT([Name], 4) = "_key"
+            ||
+            [Name] IN {
+                "order_id",
+                "product_id",
+                "category_id",
+                "department_id"
+            }
+            ||
+            (
+                [Table] = "DimDate"
+                && [Name] IN {
+                    "Year",
+                    "Month Number",
+                    "Year Month Sort",
+                    "Day"
+                }
+            )
+        )
+    )
+
+VAR TargetIDs =
+    SELECTCOLUMNS(
+        TargetColumns,
+        "ColumnID", [ID]
+    )
+
+VAR RawMetadata =
+    FILTER(
+        INFO.COLUMNS(),
+        [ID] IN TargetIDs
+    )
+
+VAR ActualCount =
+    COALESCE(
+        COUNTROWS(
+            FILTER(
+                RawMetadata,
+                [SummarizeBy] = 2
+            )
+        ),
+        0
+    )
+
+RETURN
+    ROW(
+        "Target Columns", COUNTROWS(TargetColumns),
+        "Matched Metadata Rows", COUNTROWS(RawMetadata),
+        "Don't Summarize Columns", ActualCount,
+        "Expected", 26,
+        "Difference", ActualCount - 26,
+        "Status",
+            IF(
+                ActualCount = 26
+                && COUNTROWS(RawMetadata) = 26,
+                "PASS",
+                "FAIL"
+            )
+    )

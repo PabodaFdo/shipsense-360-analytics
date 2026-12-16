@@ -1,0 +1,90 @@
+
+createOrReplace
+
+	ref table FactLogistics
+
+		measure 'On-Schedule Orders' = COALESCE(SUM(FactLogistics[on_schedule_order_count]), 0)
+			formatString: #,##0
+			displayFolder: Supporting KPIs
+
+		measure 'Early Orders' = COALESCE(SUM(FactLogistics[early_order_count]), 0)
+			formatString: #,##0
+			displayFolder: Supporting KPIs
+
+		measure 'Consistent Cancelled Orders' = COALESCE(SUM(FactLogistics[consistent_cancelled_order_count]), 0)
+			formatString: #,##0
+			displayFolder: Supporting KPIs
+
+		measure 'Unknown Outcome Orders' = COALESCE(SUM(FactLogistics[unknown_outcome_order_count]), 0)
+			formatString: #,##0
+			displayFolder: Supporting KPIs
+
+		measure 'Conflicting Outcome Orders' = COALESCE(SUM(FactLogistics[conflicting_outcome_order_count]), 0)
+			formatString: #,##0
+			displayFolder: Supporting KPIs
+
+		measure 'Total Actual Shipping Days' = SUM(FactLogistics[eligible_actual_shipping_days])
+			formatString: #,##0
+			displayFolder: Supporting KPIs
+
+		measure 'Total Scheduled Shipping Days' = SUM(FactLogistics[eligible_scheduled_shipping_days])
+			formatString: #,##0
+			displayFolder: Supporting KPIs
+
+		measure 'Total Shipping Days Difference' = SUM(FactLogistics[eligible_shipping_days_difference])
+			formatString: #,##0
+			displayFolder: Supporting KPIs
+
+		measure 'Severe Late Orders' = CALCULATE([Late Orders], KEEPFILTERS(FactLogistics[eligible_shipping_days_difference] >= 3))
+			formatString: #,##0
+			displayFolder: Delay Severity
+
+		measure 'Positive Delay Days' = IF([Eligible Orders] = 0, BLANK(), COALESCE(CALCULATE([Total Shipping Days Difference], KEEPFILTERS(FactLogistics[late_order_count] = 1), KEEPFILTERS(FactLogistics[eligible_shipping_days_difference] > 0)), 0))
+			formatString: #,##0
+			displayFolder: Delay Severity
+
+		measure 'Severe Late Share' = DIVIDE([Severe Late Orders], [Late Orders])
+			formatString: 0.00%
+			displayFolder: Delay Severity
+
+	ref table FactCommercial
+
+		measure 'Distinct Commercial Orders' = COALESCE(DISTINCTCOUNT(FactCommercial[order_id]), 0)
+			formatString: #,##0
+			displayFolder: Commercial Efficiency
+
+		measure 'Recorded Discount-to-Sales Ratio' = DIVIDE([Recorded Discount Amount], [Recorded Line Sales])
+			formatString: 0.00%
+			displayFolder: Commercial Efficiency
+
+		measure 'Recorded Profit-to-Net Ratio' = DIVIDE([Recorded Item Profit], [Recorded Net Amount])
+			formatString: 0.00%
+			displayFolder: Commercial Efficiency
+
+		measure 'Average Recorded Sales per Order' = DIVIDE([Recorded Line Sales], [Distinct Commercial Orders])
+			formatString: #,##0.00
+			displayFolder: Commercial Efficiency
+
+		measure 'Average Recorded Profit per Order' = DIVIDE([Recorded Item Profit], [Distinct Commercial Orders])
+			formatString: #,##0.00
+			displayFolder: Commercial Efficiency
+
+		measure 'Negative-Profit Items' = CALCULATE([Total Order Items], KEEPFILTERS(FactCommercial[recorded_item_profit] < 0))
+			formatString: #,##0
+			displayFolder: Profitability Diagnostics
+
+		measure 'Negative-Profit Item Rate' = DIVIDE([Negative-Profit Items], [Total Order Items])
+			formatString: 0.00%
+			displayFolder: Profitability Diagnostics
+
+		measure 'Positive Recorded Profit' = IF([Total Order Items] = 0, BLANK(), COALESCE(CALCULATE([Recorded Item Profit], KEEPFILTERS(FactCommercial[recorded_item_profit] > 0)), 0))
+			formatString: #,##0.00
+			displayFolder: Profitability Diagnostics
+
+		measure 'Absolute Negative Profit' = IF([Total Order Items] = 0, BLANK(), -COALESCE(CALCULATE([Recorded Item Profit], KEEPFILTERS(FactCommercial[recorded_item_profit] < 0)), 0))
+			formatString: #,##0.00
+			displayFolder: Profitability Diagnostics
+
+		measure 'Positive Profit Offset Ratio' = DIVIDE([Absolute Negative Profit], [Positive Recorded Profit])
+			formatString: 0.00%
+			displayFolder: Profitability Diagnostics

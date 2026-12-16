@@ -1,0 +1,50 @@
+table DimFulfillmentOutcome
+	lineageTag: fa9dc098-2e26-4ae1-b673-799d365aed1a
+
+	column fulfillment_outcome_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fe474df4-574c-4116-b1b5-c1bb84b992b8
+		summarizeBy: none
+		sourceColumn: fulfillment_outcome_key
+
+		annotation SummarizationSetBy = User
+
+	column delivery_status_source
+		dataType: string
+		lineageTag: 7ea02d78-aeef-4959-ac98-9ff3fb0949f5
+		summarizeBy: none
+		sourceColumn: delivery_status_source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimFulfillmentOutcome = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(
+				        PostgreSQL.Database("localhost:5432", "shipsense360"),
+				        "SELECT
+				            fulfillment_outcome_key,
+				            delivery_status_source
+				        FROM warehouse.dim_fulfillment_outcome",
+				        null,
+				        [EnableFolding = true]
+				    ),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"fulfillment_outcome_key", Int64.Type},
+				            {"delivery_status_source", type text}
+				        },
+				        "en-GB"
+				    )
+				in
+				    TypedColumns
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,55 @@
+table DimShippingMode
+	lineageTag: 80448bc2-4882-4ffb-acb5-69ee2156ae53
+
+	column shipping_mode_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f95e0d5-063b-4481-a1e5-f23e7ae37943
+		summarizeBy: none
+		sourceColumn: shipping_mode_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column shipping_mode
+		dataType: string
+		lineageTag: aa8b2ace-7fac-423c-a5fc-eed6e7448278
+		summarizeBy: none
+		sourceColumn: shipping_mode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimShippingMode = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(
+				        PostgreSQL.Database(
+				            "localhost:5432",
+				            "shipsense360"
+				        ),
+				        "SELECT
+				            shipping_mode_key,
+				            shipping_mode
+				        FROM warehouse.dim_shipping_mode",
+				        null,
+				        [EnableFolding = true]
+				    ),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"shipping_mode_key", Int64.Type},
+				            {"shipping_mode", type text}
+				        },
+				        "en-GB"
+				    )
+				in
+				    TypedColumns
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

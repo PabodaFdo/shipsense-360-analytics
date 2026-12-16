@@ -1,0 +1,257 @@
+
+// ShipSense 360
+// Phase 7.4C - Filter propagation validation
+
+EVALUATE
+
+VAR ModeKey =
+    MIN(FactLogistics[shipping_mode_key])
+
+VAR SegmentKey =
+    MIN(FactLogistics[customer_segment_key])
+
+VAR OutcomeKey =
+    MIN(FactLogistics[fulfillment_outcome_key])
+
+VAR StatusKey =
+    MIN(FactLogistics[order_status_key])
+
+VAR DestinationKey =
+    MIN(FactLogistics[destination_key])
+
+VAR ProductKey =
+    MIN(FactCommercial[product_key])
+
+VAR StartDate = DATE(2018, 1, 1)
+VAR EndDate = DATE(2018, 2, 1)
+VAR ShippingEndDate = DATE(2018, 3, 1)
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            (
+                "LOG - Shipping Mode Filter",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    DimShippingMode[shipping_mode_key] = ModeKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    FactLogistics[shipping_mode_key] = ModeKey
+                )
+            ),
+            (
+                "COM - Shipping Mode Filter",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    DimShippingMode[shipping_mode_key] = ModeKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    FactCommercial[shipping_mode_key] = ModeKey
+                )
+            ),
+            (
+                "LOG - Segment Filter",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    DimCustomerSegment[customer_segment_key] = SegmentKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    FactLogistics[customer_segment_key] = SegmentKey
+                )
+            ),
+            (
+                "COM - Segment Filter",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    DimCustomerSegment[customer_segment_key] = SegmentKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    FactCommercial[customer_segment_key] = SegmentKey
+                )
+            ),
+            (
+                "LOG - Outcome Filter",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    DimFulfillmentOutcome[fulfillment_outcome_key] = OutcomeKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    FactLogistics[fulfillment_outcome_key] = OutcomeKey
+                )
+            ),
+            (
+                "COM - Outcome Filter",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    DimFulfillmentOutcome[fulfillment_outcome_key] = OutcomeKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    FactCommercial[fulfillment_outcome_key] = OutcomeKey
+                )
+            ),
+            (
+                "LOG - Order Status Filter",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    DimOrderStatus[order_status_key] = StatusKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    FactLogistics[order_status_key] = StatusKey
+                )
+            ),
+            (
+                "COM - Order Status Filter",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    DimOrderStatus[order_status_key] = StatusKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    FactCommercial[order_status_key] = StatusKey
+                )
+            ),
+            (
+                "LOG - Destination Filter",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    DimDestination[destination_key] = DestinationKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    FactLogistics[destination_key] = DestinationKey
+                )
+            ),
+            (
+                "COM - Destination Filter",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    DimDestination[destination_key] = DestinationKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    FactCommercial[destination_key] = DestinationKey
+                )
+            ),
+            (
+                "LOG - Active Order Date",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    DimDate[full_date] >= StartDate,
+                    DimDate[full_date] < EndDate
+                ),
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    FactLogistics[order_date] >= StartDate,
+                    FactLogistics[order_date] < EndDate
+                )
+            ),
+            (
+                "COM - Active Order Date",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    DimDate[full_date] >= StartDate,
+                    DimDate[full_date] < EndDate
+                ),
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    FactCommercial[order_date] >= StartDate,
+                    FactCommercial[order_date] < EndDate
+                )
+            ),
+            (
+                "LOG - Inactive Shipping Date",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    USERELATIONSHIP(
+                        FactLogistics[shipping_date],
+                        DimDate[full_date]
+                    ),
+                    DimDate[full_date] >= EndDate,
+                    DimDate[full_date] < ShippingEndDate
+                ),
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    FactLogistics[shipping_date] >= EndDate,
+                    FactLogistics[shipping_date] < ShippingEndDate
+                )
+            ),
+            (
+                "COM - Inactive Shipping Date",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    USERELATIONSHIP(
+                        FactCommercial[shipping_date],
+                        DimDate[full_date]
+                    ),
+                    DimDate[full_date] >= EndDate,
+                    DimDate[full_date] < ShippingEndDate
+                ),
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    FactCommercial[shipping_date] >= EndDate,
+                    FactCommercial[shipping_date] < ShippingEndDate
+                )
+            ),
+            (
+                "COM - Product Filter",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    DimProduct[product_key] = ProductKey
+                ),
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    FactCommercial[product_key] = ProductKey
+                )
+            ),
+            (
+                "LOG - Product Filter Isolation",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    DimProduct[product_key] = ProductKey
+                ),
+                65752
+            ),
+            (
+                "LOG - Empty Order Date Period",
+                CALCULATE(
+                    COUNTROWS(FactLogistics),
+                    DimDate[full_date] >= EndDate,
+                    DimDate[full_date] < ShippingEndDate
+                ),
+                0
+            ),
+            (
+                "COM - Empty Order Date Period",
+                CALCULATE(
+                    COUNTROWS(FactCommercial),
+                    DimDate[full_date] >= EndDate,
+                    DimDate[full_date] < ShippingEndDate
+                ),
+                0
+            )
+        },
+        "Validation Check", [Value1],
+        "Actual", COALESCE([Value2], 0),
+        "Expected", COALESCE([Value3], 0)
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference", [Actual] - [Expected],
+        "Status",
+            IF(
+                [Actual] == [Expected],
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Validation Check]

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ShipSense360"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1aa76b0a-bb1f-4901-b439-8433b8f6d9c2"
+  }
+}

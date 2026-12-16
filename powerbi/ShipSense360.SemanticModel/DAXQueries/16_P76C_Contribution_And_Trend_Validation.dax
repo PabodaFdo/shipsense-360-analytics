@@ -1,0 +1,393 @@
+
+// ============================================================
+// ShipSense 360 - V3.0
+// Phase 7.6C - Contribution and trend validation
+// Expected: 22/22 PASS
+// ============================================================
+
+EVALUATE
+
+VAR JanuaryDates =
+    FILTER(
+        ALL(DimDate),
+        DimDate[full_date] >= DATE(2018, 1, 1)
+            && DimDate[full_date] < DATE(2018, 2, 1)
+    )
+
+VAR FebruaryDates =
+    FILTER(
+        ALL(DimDate),
+        DimDate[full_date] >= DATE(2018, 2, 1)
+            && DimDate[full_date] < DATE(2018, 3, 1)
+    )
+
+VAR FirstMonthDates =
+    FILTER(
+        ALL(DimDate),
+        DimDate[full_date] >= DATE(2015, 1, 1)
+            && DimDate[full_date] < DATE(2015, 2, 1)
+    )
+
+VAR PartialMonthDates =
+    FILTER(
+        ALL(DimDate),
+        DimDate[full_date] >= DATE(2018, 1, 1)
+            && DimDate[full_date] <= DATE(2018, 1, 15)
+    )
+
+VAR TwoMonthDates =
+    FILTER(
+        ALL(DimDate),
+        DimDate[full_date] >= DATE(2017, 12, 1)
+            && DimDate[full_date] < DATE(2018, 2, 1)
+    )
+
+VAR TransitionDates =
+    FILTER(
+        ALL(DimDate),
+        DimDate[full_date] >= DATE(2017, 11, 1)
+            && DimDate[full_date] < DATE(2018, 2, 1)
+    )
+
+// Independent fact-column filters.
+
+VAR JanItems =
+    FILTER(
+        FactCommercial,
+        FactCommercial[order_date] >= DATE(2018, 1, 1)
+            && FactCommercial[order_date] < DATE(2018, 2, 1)
+    )
+
+VAR DecItems =
+    FILTER(
+        FactCommercial,
+        FactCommercial[order_date] >= DATE(2017, 12, 1)
+            && FactCommercial[order_date] < DATE(2018, 1, 1)
+    )
+
+VAR JanOrders =
+    FILTER(
+        FactLogistics,
+        FactLogistics[order_date] >= DATE(2018, 1, 1)
+            && FactLogistics[order_date] < DATE(2018, 2, 1)
+    )
+
+VAR SelectedProduct =
+    MINX(
+        JanItems,
+        FactCommercial[product_key]
+    )
+
+VAR SelectedDestination =
+    MINX(
+        JanOrders,
+        FactLogistics[destination_key]
+    )
+
+VAR JanSales =
+    SUMX(
+        JanItems,
+        FactCommercial[recorded_line_sales]
+    )
+
+VAR DecSales =
+    SUMX(
+        DecItems,
+        FactCommercial[recorded_line_sales]
+    )
+
+VAR ExpectedProductShare =
+    DIVIDE(
+        SUMX(
+            FILTER(
+                JanItems,
+                FactCommercial[product_key] = SelectedProduct
+            ),
+            FactCommercial[recorded_line_sales]
+        ),
+        JanSales
+    )
+
+VAR ExpectedGeographicSalesShare =
+    DIVIDE(
+        SUMX(
+            FILTER(
+                JanItems,
+                FactCommercial[destination_key] = SelectedDestination
+            ),
+            FactCommercial[recorded_line_sales]
+        ),
+        JanSales
+    )
+
+VAR ExpectedGeographicOrderShare =
+    DIVIDE(
+        COUNTROWS(
+            FILTER(
+                JanOrders,
+                FactLogistics[destination_key] = SelectedDestination
+            )
+        ),
+        COUNTROWS(JanOrders)
+    )
+
+VAR ExpectedGeographicLateShare =
+    DIVIDE(
+        SUMX(
+            FILTER(
+                JanOrders,
+                FactLogistics[destination_key] = SelectedDestination
+            ),
+            FactLogistics[late_order_count]
+        ),
+        SUMX(
+            JanOrders,
+            FactLogistics[late_order_count]
+        )
+    )
+
+// Define validation checks.
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            (
+                "Unfiltered product sales share",
+                [Recorded Sales Share of All Products],
+                1, 0.000000001
+            ),
+            (
+                "Unfiltered geographic sales share",
+                [Recorded Sales Share of All Geographies],
+                1, 0.000000001
+            ),
+            (
+                "Unfiltered geographic order share",
+                [Order Share of All Geographies],
+                1, 0.000000001
+            ),
+            (
+                "Unfiltered geographic late order share",
+                [Late Order Share of All Geographies],
+                1, 0.000000001
+            ),
+            (
+                "Items per commercial order",
+                [Items per Commercial Order],
+                DIVIDE(180519, 65752),
+                0.000000001
+            ),
+            (
+                "Units per commercial order",
+                [Units per Commercial Order],
+                DIVIDE(384079, 65752),
+                0.000000001
+            ),
+            (
+                "Units per item",
+                [Units per Item],
+                DIVIDE(384079, 180519),
+                0.000000001
+            ),
+            (
+                "Recorded sales per unit",
+                [Recorded Sales per Unit],
+                DIVIDE(36784735.01340342, 384079),
+                0.000000001
+            ),
+            (
+                "Product contribution under January filter",
+                CALCULATE(
+                    [Recorded Sales Share of All Products],
+                    JanuaryDates,
+                    DimProduct[product_key] = SelectedProduct
+                ),
+                ExpectedProductShare,
+                0.000000001
+            ),
+            (
+                "Geographic sales contribution under January filter",
+                CALCULATE(
+                    [Recorded Sales Share of All Geographies],
+                    JanuaryDates,
+                    DimDestination[destination_key] = SelectedDestination
+                ),
+                ExpectedGeographicSalesShare,
+                0.000000001
+            ),
+            (
+                "Geographic order contribution under January filter",
+                CALCULATE(
+                    [Order Share of All Geographies],
+                    JanuaryDates,
+                    DimDestination[destination_key] = SelectedDestination
+                ),
+                ExpectedGeographicOrderShare,
+                0.000000001
+            ),
+            (
+                "Geographic late contribution under January filter",
+                CALCULATE(
+                    [Late Order Share of All Geographies],
+                    JanuaryDates,
+                    DimDestination[destination_key] = SelectedDestination
+                ),
+                ExpectedGeographicLateShare,
+                0.000000001
+            ),
+            (
+                "January previous month orders",
+                CALCULATE(
+                    [Previous Month Orders],
+                    JanuaryDates
+                ),
+                2124, 0
+            ),
+            (
+                "January order MoM change",
+                CALCULATE(
+                    [Orders MoM Change],
+                    JanuaryDates
+                ),
+                DIVIDE(2123 - 2124, 2124),
+                0.000000001
+            ),
+            (
+                "January previous month recorded sales",
+                CALCULATE(
+                    [Previous Month Recorded Sales],
+                    JanuaryDates
+                ),
+                DecSales, 0.0001
+            ),
+            (
+                "January recorded sales MoM change",
+                CALCULATE(
+                    [Recorded Sales MoM Change],
+                    JanuaryDates
+                ),
+                DIVIDE(JanSales - DecSales, DecSales),
+                0.000000001
+            ),
+            (
+                "First observed month comparison is blank",
+                IF(
+                    ISBLANK(
+                        CALCULATE(
+                            [Orders MoM Change],
+                            FirstMonthDates
+                        )
+                    )
+                    &&
+                    ISBLANK(
+                        CALCULATE(
+                            [Recorded Sales MoM Change],
+                            FirstMonthDates
+                        )
+                    ),
+                    1, 0
+                ),
+                1, 0
+            ),
+            (
+                "Empty observed population comparison is blank",
+                IF(
+                    ISBLANK(
+                        CALCULATE(
+                            [Orders MoM Change],
+                            FebruaryDates
+                        )
+                    )
+                    &&
+                    ISBLANK(
+                        CALCULATE(
+                            [Recorded Sales MoM Change],
+                            FebruaryDates
+                        )
+                    ),
+                    1, 0
+                ),
+                1, 0
+            ),
+            (
+                "Partial month comparison is blank",
+                IF(
+                    ISBLANK(
+                        CALCULATE(
+                            [Orders MoM Change],
+                            PartialMonthDates
+                        )
+                    )
+                    &&
+                    ISBLANK(
+                        CALCULATE(
+                            [Recorded Sales MoM Change],
+                            PartialMonthDates
+                        )
+                    ),
+                    1, 0
+                ),
+                1, 0
+            ),
+            (
+                "Multiple month comparison is blank",
+                IF(
+                    ISBLANK(
+                        CALCULATE(
+                            [Orders MoM Change],
+                            TwoMonthDates
+                        )
+                    )
+                    &&
+                    ISBLANK(
+                        CALCULATE(
+                            [Recorded Sales MoM Change],
+                            TwoMonthDates
+                        )
+                    ),
+                    1, 0
+                ),
+                1, 0
+            ),
+            (
+                "Transition period items per order",
+                CALCULATE(
+                    [Items per Commercial Order],
+                    TransitionDates
+                ),
+                1, 0.000000001
+            ),
+            (
+                "Transition period units per order",
+                CALCULATE(
+                    [Units per Commercial Order],
+                    TransitionDates
+                ),
+                1, 0.000000001
+            )
+        },
+        "Validation Check", [Value1],
+        "Actual", [Value2],
+        "Expected", [Value3],
+        "Tolerance", [Value4]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference",
+            [Actual] - [Expected],
+        "Status",
+            SWITCH(
+                TRUE(),
+                ISBLANK([Actual])
+                    && ISBLANK([Expected]), "PASS",
+                ISBLANK([Actual])
+                    || ISBLANK([Expected]), "FAIL",
+                ABS([Actual] - [Expected])
+                    <= [Tolerance], "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Validation Check]

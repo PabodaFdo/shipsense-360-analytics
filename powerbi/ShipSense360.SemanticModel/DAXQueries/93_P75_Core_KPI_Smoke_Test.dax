@@ -1,0 +1,10 @@
+EVALUATE
+ROW(
+    "Total Orders", [Total Orders],
+    "Eligible Orders", [Eligible Orders],
+    "Late Orders", [Late Orders],
+    "Late Fulfillment Rate (%)",
+        ROUND([Late Fulfillment Rate] * 100, 4),
+    "Cancellation Rate (%)",
+        ROUND([Cancellation Rate] * 100, 4)
+)

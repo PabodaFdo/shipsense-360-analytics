@@ -1,0 +1,41 @@
+﻿// Read-only validation. Run after creating DimDestination[Map Country Key].
+EVALUATE
+VAR CountryOrders =
+    FILTER (
+        SUMMARIZECOLUMNS (
+            DimDestination[order_country],
+            DimDestination[Map Country Key],
+            "OrderCount", [Total Orders]
+        ),
+        [OrderCount] > 0
+    )
+VAR Mapped =
+    FILTER ( CountryOrders, NOT ISBLANK ( DimDestination[Map Country Key] ) )
+VAR Unmapped =
+    FILTER ( CountryOrders, ISBLANK ( DimDestination[Map Country Key] ) )
+VAR AllOrders = [Total Orders]
+VAR MappedOrders = SUMX ( Mapped, [OrderCount] )
+VAR UnmappedOrders = SUMX ( Unmapped, [OrderCount] )
+RETURN
+    ROW (
+        "Active Countries", COUNTROWS ( CountryOrders ),
+        "Mapped Countries", COUNTROWS ( Mapped ),
+        "Unmapped Countries", COUNTROWS ( Unmapped ),
+        "Mapped Orders", MappedOrders,
+        "Unmapped Orders", UnmappedOrders,
+        "Model Orders", AllOrders,
+        "Order Difference", MappedOrders + UnmappedOrders - AllOrders,
+        "Country Coverage %", ROUND ( 100 * DIVIDE ( COUNTROWS ( Mapped ), COUNTROWS ( CountryOrders ) ), 4 ),
+        "Order Coverage %", ROUND ( 100 * DIVIDE ( MappedOrders, AllOrders ), 4 )
+    )
+
+EVALUATE
+FILTER (
+    SUMMARIZECOLUMNS (
+        DimDestination[order_country],
+        DimDestination[Map Country Key],
+        "OrderCount", [Total Orders]
+    ),
+    [OrderCount] > 0 && ISBLANK ( DimDestination[Map Country Key] )
+)
+ORDER BY DimDestination[order_country]

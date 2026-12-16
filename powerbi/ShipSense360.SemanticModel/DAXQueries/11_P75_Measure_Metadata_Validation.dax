@@ -1,0 +1,64 @@
+
+// ShipSense 360 - V3.0
+// Phase 7.5 - Core measure metadata regression validation
+// Scope: Original 17 core business KPIs
+
+EVALUATE
+
+VAR ExpectedMeasures =
+    SELECTCOLUMNS(
+        {
+            ("Total Orders", "#,##0"),
+            ("Eligible Orders", "#,##0"),
+            ("Late Orders", "#,##0"),
+            ("Late Fulfillment Rate", "0.00%"),
+            ("Cancelled Orders", "#,##0"),
+            ("Cancellation Rate", "0.00%"),
+            ("Average Actual Shipping Days", "0.00"),
+            ("Average Scheduled Shipping Days", "0.00"),
+            ("Average Shipping Days Difference", "0.00"),
+            ("On-Schedule Rate", "0.00%"),
+            ("Early Fulfillment Rate", "0.00%"),
+            ("Total Order Items", "#,##0"),
+            ("Total Quantity", "#,##0"),
+            ("Recorded Line Sales", "#,##0.00"),
+            ("Recorded Discount Amount", "#,##0.00"),
+            ("Recorded Net Amount", "#,##0.00"),
+            ("Recorded Item Profit", "#,##0.00")
+        },
+        "Measure", [Value1],
+        "Expected Format", [Value2]
+    )
+
+VAR Metadata =
+    INFO.MEASURES()
+
+RETURN
+    ADDCOLUMNS(
+        ExpectedMeasures,
+        "Actual Format",
+            VAR MeasureName = [Measure]
+            RETURN
+                MAXX(
+                    FILTER(Metadata, [Name] = MeasureName),
+                    [FormatString]
+                ),
+        "Status",
+            VAR MeasureName = [Measure]
+            VAR RequiredFormat = [Expected Format]
+            VAR Matches =
+                COUNTROWS(
+                    FILTER(
+                        Metadata,
+                        [Name] = MeasureName
+                            && [FormatString] = RequiredFormat
+                            && [DisplayFolder] = "Core KPIs"
+                            && [IsHidden] = FALSE()
+                            && LEN(COALESCE([ErrorMessage], "")) = 0
+                    )
+                )
+            RETURN
+                IF(Matches = 1, "PASS", "FAIL")
+    )
+
+ORDER BY [Measure]

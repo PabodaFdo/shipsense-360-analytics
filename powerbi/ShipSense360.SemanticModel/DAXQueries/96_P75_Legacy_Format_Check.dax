@@ -1,0 +1,68 @@
+
+EVALUATE
+
+VAR Measures =
+    INFO.VIEW.MEASURES()
+
+VAR FormatChecks =
+    ADDCOLUMNS(
+        Measures,
+        "Expected Format",
+        SWITCH(
+            TRUE(),
+
+            [Name] IN {
+                "Late Fulfillment Rate",
+                "Cancellation Rate",
+                "On-Schedule Rate",
+                "Early Fulfillment Rate"
+            }, "0.00%",
+
+            [Name] IN {
+                "Average Actual Shipping Days",
+                "Average Scheduled Shipping Days",
+                "Average Shipping Days Difference"
+            }, "0.00",
+
+            [Name] IN {
+                "Recorded Line Sales",
+                "Recorded Discount Amount",
+                "Recorded Net Amount",
+                "Recorded Item Profit"
+            }, "#,##0.00",
+
+            [Name] IN {
+                "Total Orders",
+                "Eligible Orders",
+                "Late Orders",
+                "Cancelled Orders",
+                "Total Order Items",
+                "Total Quantity"
+            }, "#,##0",
+
+            BLANK()
+        )
+    )
+
+RETURN
+    SELECTCOLUMNS(
+        FormatChecks,
+        "Table", [Table],
+        "Measure", [Name],
+        "Actual Format", [FormatString],
+        "Expected Format", [Expected Format],
+        "Status",
+            IF(
+                NOT ISBLANK([Expected Format])
+                && [FormatString] = [Expected Format],
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Table], [Measure]
+
+// LEGACY DIAGNOSTIC ONLY
+// INFO.VIEW.MEASURES returned empty format strings.
+// Do not use this query for acceptance validation.
+// Use 11_P75_Measure_Metadata_Validation instead.

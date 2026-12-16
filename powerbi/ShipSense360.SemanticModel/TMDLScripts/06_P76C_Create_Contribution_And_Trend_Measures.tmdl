@@ -1,0 +1,54 @@
+
+createOrReplace
+
+	ref table FactLogistics
+
+		measure 'Order Share of All Geographies' = DIVIDE([Product-Aware Total Orders], CALCULATE([Product-Aware Total Orders], REMOVEFILTERS(DimDestination)))
+			formatString: 0.00%
+			displayFolder: Contribution Analysis
+
+		measure 'Late Order Share of All Geographies' = DIVIDE([Product-Aware Late Orders], CALCULATE([Product-Aware Late Orders], REMOVEFILTERS(DimDestination)))
+			formatString: 0.00%
+			displayFolder: Contribution Analysis
+
+		measure 'Previous Month Orders' = VAR CurrentMonth = SELECTEDVALUE(DimDate[Month Start]) RETURN IF(NOT ISBLANK(CurrentMonth), IF(COUNTROWS(VALUES(DimDate[full_date])) = DAY(EOMONTH(CurrentMonth, 0)) && [Product-Aware Total Orders] > 0, VAR PreviousOrders = CALCULATE([Product-Aware Total Orders], FILTER(ALL(DimDate), DimDate[full_date] >= EOMONTH(CurrentMonth, -2) + 1 && DimDate[full_date] < CurrentMonth)) RETURN IF(PreviousOrders > 0, PreviousOrders)))
+			formatString: #,##0
+			displayFolder: Monthly Comparisons
+
+		measure 'Orders MoM Change' = VAR PreviousOrders = [Previous Month Orders] RETURN IF(NOT ISBLANK(PreviousOrders), DIVIDE([Product-Aware Total Orders] - PreviousOrders, PreviousOrders))
+			formatString: 0.00%
+			displayFolder: Monthly Comparisons
+
+	ref table FactCommercial
+
+		measure 'Recorded Sales Share of All Products' = DIVIDE([Recorded Line Sales], CALCULATE([Recorded Line Sales], REMOVEFILTERS(DimProduct)))
+			formatString: 0.00%
+			displayFolder: Contribution Analysis
+
+		measure 'Recorded Sales Share of All Geographies' = DIVIDE([Recorded Line Sales], CALCULATE([Recorded Line Sales], REMOVEFILTERS(DimDestination)))
+			formatString: 0.00%
+			displayFolder: Contribution Analysis
+
+		measure 'Items per Commercial Order' = DIVIDE([Total Order Items], [Distinct Commercial Orders])
+			formatString: 0.00
+			displayFolder: Order Composition
+
+		measure 'Units per Commercial Order' = DIVIDE([Total Quantity], [Distinct Commercial Orders])
+			formatString: 0.00
+			displayFolder: Order Composition
+
+		measure 'Units per Item' = DIVIDE([Total Quantity], [Total Order Items])
+			formatString: 0.00
+			displayFolder: Order Composition
+
+		measure 'Recorded Sales per Unit' = DIVIDE([Recorded Line Sales], [Total Quantity])
+			formatString: #,##0.00
+			displayFolder: Order Composition
+
+		measure 'Previous Month Recorded Sales' = VAR CurrentMonth = SELECTEDVALUE(DimDate[Month Start]) RETURN IF(NOT ISBLANK(CurrentMonth), IF(COUNTROWS(VALUES(DimDate[full_date])) = DAY(EOMONTH(CurrentMonth, 0)) && [Total Order Items] > 0, CALCULATE([Recorded Line Sales], FILTER(ALL(DimDate), DimDate[full_date] >= EOMONTH(CurrentMonth, -2) + 1 && DimDate[full_date] < CurrentMonth))))
+			formatString: #,##0.00
+			displayFolder: Monthly Comparisons
+
+		measure 'Recorded Sales MoM Change' = VAR PreviousSales = [Previous Month Recorded Sales] RETURN IF(NOT ISBLANK(PreviousSales), DIVIDE([Recorded Line Sales] - PreviousSales, PreviousSales))
+			formatString: 0.00%
+			displayFolder: Monthly Comparisons

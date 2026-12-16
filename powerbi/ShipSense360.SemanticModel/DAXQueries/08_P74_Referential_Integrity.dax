@@ -1,0 +1,180 @@
+
+// ShipSense 360
+// Phase 7.4C - Referential integrity validation
+
+EVALUATE
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            (
+                "LOG - Order Date",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactLogistics[order_date]),
+                        DISTINCT(DimDate[full_date])
+                    )
+                )
+            ),
+            (
+                "LOG - Shipping Date",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactLogistics[shipping_date]),
+                        DISTINCT(DimDate[full_date])
+                    )
+                )
+            ),
+            (
+                "LOG - Shipping Mode",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactLogistics[shipping_mode_key]),
+                        DISTINCT(DimShippingMode[shipping_mode_key])
+                    )
+                )
+            ),
+            (
+                "LOG - Customer Segment",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactLogistics[customer_segment_key]),
+                        DISTINCT(DimCustomerSegment[customer_segment_key])
+                    )
+                )
+            ),
+            (
+                "LOG - Fulfillment Outcome",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactLogistics[fulfillment_outcome_key]),
+                        DISTINCT(DimFulfillmentOutcome[fulfillment_outcome_key])
+                    )
+                )
+            ),
+            (
+                "LOG - Order Status",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactLogistics[order_status_key]),
+                        DISTINCT(DimOrderStatus[order_status_key])
+                    )
+                )
+            ),
+            (
+                "LOG - Destination",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactLogistics[destination_key]),
+                        DISTINCT(DimDestination[destination_key])
+                    )
+                )
+            ),
+            (
+                "COM - Order Date",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[order_date]),
+                        DISTINCT(DimDate[full_date])
+                    )
+                )
+            ),
+            (
+                "COM - Shipping Date",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[shipping_date]),
+                        DISTINCT(DimDate[full_date])
+                    )
+                )
+            ),
+            (
+                "COM - Shipping Mode",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[shipping_mode_key]),
+                        DISTINCT(DimShippingMode[shipping_mode_key])
+                    )
+                )
+            ),
+            (
+                "COM - Customer Segment",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[customer_segment_key]),
+                        DISTINCT(DimCustomerSegment[customer_segment_key])
+                    )
+                )
+            ),
+            (
+                "COM - Fulfillment Outcome",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[fulfillment_outcome_key]),
+                        DISTINCT(DimFulfillmentOutcome[fulfillment_outcome_key])
+                    )
+                )
+            ),
+            (
+                "COM - Order Status",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[order_status_key]),
+                        DISTINCT(DimOrderStatus[order_status_key])
+                    )
+                )
+            ),
+            (
+                "COM - Destination",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[destination_key]),
+                        DISTINCT(DimDestination[destination_key])
+                    )
+                )
+            ),
+            (
+                "COM - Product",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[product_key]),
+                        DISTINCT(DimProduct[product_key])
+                    )
+                )
+            ),
+            (
+                "COM - Parent Order Coverage",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactCommercial[order_id]),
+                        DISTINCT(FactLogistics[order_id])
+                    )
+                )
+            ),
+            (
+                "LOG - Commercial Order Coverage",
+                COUNTROWS(
+                    EXCEPT(
+                        DISTINCT(FactLogistics[order_id]),
+                        DISTINCT(FactCommercial[order_id])
+                    )
+                )
+            )
+        },
+        "Validation Check", [Value1],
+        "Unmatched Keys", COALESCE([Value2], 0)
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Expected", 0,
+        "Status",
+            IF(
+                [Unmatched Keys] = 0,
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Validation Check]

@@ -1,0 +1,62 @@
+relationship Logistics_OrderDate
+	fromColumn: FactLogistics.order_date
+	toColumn: DimDate.full_date
+
+relationship Logistics_ShippingDate
+	isActive: false
+	fromColumn: FactLogistics.shipping_date
+	toColumn: DimDate.full_date
+
+relationship Logistics_ShippingMode
+	fromColumn: FactLogistics.shipping_mode_key
+	toColumn: DimShippingMode.shipping_mode_key
+
+relationship Logistics_CustomerSegment
+	fromColumn: FactLogistics.customer_segment_key
+	toColumn: DimCustomerSegment.customer_segment_key
+
+relationship Logistics_FulfillmentOutcome
+	fromColumn: FactLogistics.fulfillment_outcome_key
+	toColumn: DimFulfillmentOutcome.fulfillment_outcome_key
+
+relationship Logistics_OrderStatus
+	fromColumn: FactLogistics.order_status_key
+	toColumn: DimOrderStatus.order_status_key
+
+relationship Logistics_Destination
+	fromColumn: FactLogistics.destination_key
+	toColumn: DimDestination.destination_key
+
+relationship Commercial_OrderDate
+	fromColumn: FactCommercial.order_date
+	toColumn: DimDate.full_date
+
+relationship Commercial_ShippingDate
+	isActive: false
+	fromColumn: FactCommercial.shipping_date
+	toColumn: DimDate.full_date
+
+relationship Commercial_ShippingMode
+	fromColumn: FactCommercial.shipping_mode_key
+	toColumn: DimShippingMode.shipping_mode_key
+
+relationship Commercial_CustomerSegment
+	fromColumn: FactCommercial.customer_segment_key
+	toColumn: DimCustomerSegment.customer_segment_key
+
+relationship Commercial_FulfillmentOutcome
+	fromColumn: FactCommercial.fulfillment_outcome_key
+	toColumn: DimFulfillmentOutcome.fulfillment_outcome_key
+
+relationship Commercial_OrderStatus
+	fromColumn: FactCommercial.order_status_key
+	toColumn: DimOrderStatus.order_status_key
+
+relationship Commercial_Destination
+	fromColumn: FactCommercial.destination_key
+	toColumn: DimDestination.destination_key
+
+relationship Commercial_Product
+	fromColumn: FactCommercial.product_key
+	toColumn: DimProduct.product_key
+

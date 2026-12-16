@@ -1,0 +1,18 @@
+
+EVALUATE
+VAR CountryOrders =
+    FILTER(
+        SUMMARIZECOLUMNS(
+            DimDestination[order_country],
+            "OrderCount", [Total Orders]
+        ),
+        [OrderCount] > 0
+    )
+RETURN
+    ROW(
+        "Active Countries", COUNTROWS(CountryOrders),
+        "Country Order Total", SUMX(CountryOrders, [OrderCount]),
+        "Model Order Total", [Total Orders],
+        "Difference",
+            SUMX(CountryOrders, [OrderCount]) - [Total Orders]
+    )

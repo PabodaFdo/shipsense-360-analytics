@@ -1,0 +1,2 @@
+powerbi/ShipSense360.SemanticModel/definition/**/*.tmdl whitespace=-blank-at-eol,-blank-at-eof
+powerbi/ShipSense360.SemanticModel/DAXQueries/**/*.dax whitespace=-blank-at-eof

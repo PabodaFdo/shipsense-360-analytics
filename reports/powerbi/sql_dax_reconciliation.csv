@@ -1,0 +1,29 @@
+scenario_id,scenario_name,comparisons,numeric_passed,null_parity_passed,passed,failed,status
+S01,Unfiltered baseline,42,42,0,42,0,PASS
+S02,Second Class,42,42,0,42,0,PASS
+S03,Europe,42,42,0,42,0,PASS
+S04,Western Europe,42,42,0,42,0,PASS
+S05,Consumer,42,42,0,42,0,PASS
+S06,Representative product,31,31,0,31,0,PASS
+S07,Electronics 13,31,31,0,31,0,PASS
+S08,Electronics 37,31,31,0,31,0,PASS
+S09,Both Electronics categories,31,31,0,31,0,PASS
+S10,January 2018 order date,42,42,0,42,0,PASS
+S11,February 2018 shipping date,17,17,0,17,0,PASS
+S12,February 2018 order date,42,13,29,42,0,PASS
+S13,January Europe Standard Class Consumer,42,13,29,42,0,PASS
+S14,Unknown product key,31,7,24,31,0,PASS
+S15,Shipping canceled outcome,42,31,11,42,0,PASS
+S16,February shipping and product,17,17,0,17,0,PASS
+S17,January 2018 shipping date,17,17,0,17,0,PASS
+S18,Europe Standard Class Consumer,12,8,4,12,0,PASS
+S19,Europe Consumer Electronics categories,8,4,4,8,0,PASS
+S20,January 2018,8,8,0,8,0,PASS
+S21,October 2017,8,8,0,8,0,PASS
+S22,First observed month,8,4,4,8,0,PASS
+S23,Empty February order month,8,0,8,8,0,PASS
+S24,Partial January month,8,4,4,8,0,PASS
+S25,December and January,8,4,4,8,0,PASS
+S26,Unknown product,8,0,8,8,0,PASS
+S27,January Consumer,8,8,0,8,0,PASS
+S28,Unfiltered,8,4,4,8,0,PASS

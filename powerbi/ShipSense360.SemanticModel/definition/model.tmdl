@@ -1,0 +1,28 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	maxParallelismPerRefresh: 1
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode","DaxQueryView_Desktop","TMDLView_Desktop"]
+
+annotation PBI_QueryOrder = ["FactLogistics","FactCommercial","DimShippingMode","DimCustomerSegment","DimFulfillmentOutcome","DimOrderStatus","DimDestination","DimProduct","DimDate"]
+
+ref table FactLogistics
+ref table FactCommercial
+ref table DimShippingMode
+ref table DimCustomerSegment
+ref table DimFulfillmentOutcome
+ref table DimOrderStatus
+ref table DimDestination
+ref table DimProduct
+ref table DimDate
+
+ref cultureInfo en-GB
+

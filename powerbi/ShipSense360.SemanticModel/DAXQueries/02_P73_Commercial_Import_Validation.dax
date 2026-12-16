@@ -1,0 +1,74 @@
+
+// ShipSense 360
+// Phase 7.3 - Commercial import validation
+// Reconstructed from verified checkpoint evidence.
+
+EVALUATE
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            ("Total Rows",
+                COUNTROWS(FactCommercial), 180519, 0),
+
+            ("Distinct Parent Orders",
+                DISTINCTCOUNT(FactCommercial[order_id]), 65752, 0),
+
+            ("Total Item Count",
+                SUM(FactCommercial[item_count]), 180519, 0),
+
+            ("Total Quantity",
+                SUM(FactCommercial[quantity]), 384079, 0),
+
+            ("Recorded Line Sales",
+                SUM(FactCommercial[recorded_line_sales]),
+                36784735.01340342, 0.0001),
+
+            ("Recorded Discount Amount",
+                SUM(FactCommercial[recorded_discount_amount]),
+                3730378.402592481, 0.0001),
+
+            ("Recorded Net Amount",
+                SUM(FactCommercial[recorded_net_amount]),
+                33054402.38023793, 0.0001),
+
+            ("Recorded Item Profit",
+                SUM(FactCommercial[recorded_item_profit]),
+                3966902.9740503156, 0.0001),
+
+            ("Blank Order IDs",
+                COALESCE(COUNTBLANK(FactCommercial[order_id]), 0),
+                0, 0),
+
+            ("Blank Product Keys",
+                COALESCE(COUNTBLANK(FactCommercial[product_key]), 0),
+                0, 0),
+
+            ("Blank Order Dates",
+                COALESCE(COUNTBLANK(FactCommercial[order_date]), 0),
+                0, 0),
+
+            ("Blank Shipping Dates",
+                COALESCE(COUNTBLANK(FactCommercial[shipping_date]), 0),
+                0, 0)
+        },
+        "Validation Check", [Value1],
+        "Actual", [Value2],
+        "Expected", [Value3],
+        "Tolerance", [Value4]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference", [Actual] - [Expected],
+        "Status",
+            IF(
+                NOT ISBLANK([Actual])
+                && ABS([Actual] - [Expected]) <= [Tolerance],
+                "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Validation Check]

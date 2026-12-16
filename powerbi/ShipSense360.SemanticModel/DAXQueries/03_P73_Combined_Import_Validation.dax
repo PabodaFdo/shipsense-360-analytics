@@ -1,0 +1,128 @@
+
+// ShipSense 360 - Phase 7.3
+// Combined dimension and model validation
+
+EVALUATE
+
+VAR ValidationChecks =
+    SELECTCOLUMNS(
+        {
+            ("Shipping Mode Rows",
+                COUNTROWS(DimShippingMode), 5),
+
+            ("Customer Segment Rows",
+                COUNTROWS(DimCustomerSegment), 4),
+
+            ("Fulfillment Outcome Rows",
+                COUNTROWS(DimFulfillmentOutcome), 5),
+
+            ("Order Status Rows",
+                COUNTROWS(DimOrderStatus), 10),
+
+            ("Destination Rows",
+                COUNTROWS(DimDestination), 3773),
+
+            ("Product Rows",
+                COUNTROWS(DimProduct), 119),
+
+            ("Date Rows",
+                COUNTROWS(DimDate), 1461),
+
+            ("Unique Shipping Mode Keys",
+                DISTINCTCOUNTNOBLANK(
+                    DimShippingMode[shipping_mode_key]
+                ), 5),
+
+            ("Unique Segment Keys",
+                DISTINCTCOUNTNOBLANK(
+                    DimCustomerSegment[customer_segment_key]
+                ), 4),
+
+            ("Unique Outcome Keys",
+                DISTINCTCOUNTNOBLANK(
+                    DimFulfillmentOutcome[fulfillment_outcome_key]
+                ), 5),
+
+            ("Unique Order Status Keys",
+                DISTINCTCOUNTNOBLANK(
+                    DimOrderStatus[order_status_key]
+                ), 10),
+
+            ("Unique Destination Keys",
+                DISTINCTCOUNTNOBLANK(
+                    DimDestination[destination_key]
+                ), 3773),
+
+            ("Unique Product Keys",
+                DISTINCTCOUNTNOBLANK(
+                    DimProduct[product_key]
+                ), 119),
+
+            ("Unique Calendar Dates",
+                DISTINCTCOUNTNOBLANK(
+                    DimDate[full_date]
+                ), 1461),
+
+            ("Calendar Start Valid",
+                IF(
+                    MIN(DimDate[full_date]) =
+                        DATE(2015, 1, 1),
+                    1, 0
+                ), 1),
+
+            ("Calendar End Valid",
+                IF(
+                    MAX(DimDate[full_date]) =
+                        DATE(2018, 12, 31),
+                    1, 0
+                ), 1),
+
+            ("FactLogistics Rows",
+                COUNTROWS(FactLogistics), 65752),
+
+            ("FactCommercial Rows",
+                COUNTROWS(FactCommercial), 180519),
+
+            ("Electronics 13 Label",
+                IF(
+                    COUNTROWS(
+                        FILTER(
+                            DimProduct,
+                            DimProduct[category_id] = 13
+                            && DimProduct[category_label] =
+                                "Electronics (13)"
+                        )
+                    ) > 0,
+                    1, 0
+                ), 1),
+
+            ("Electronics 37 Label",
+                IF(
+                    COUNTROWS(
+                        FILTER(
+                            DimProduct,
+                            DimProduct[category_id] = 37
+                            && DimProduct[category_label] =
+                                "Electronics (37)"
+                        )
+                    ) > 0,
+                    1, 0
+                ), 1)
+        },
+        "Validation Check", [Value1],
+        "Power BI Actual", [Value2],
+        "Expected", [Value3]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        ValidationChecks,
+        "Difference",
+            [Power BI Actual] - [Expected],
+        "Status",
+            IF(
+                [Power BI Actual] == [Expected],
+                "PASS",
+                "FAIL"
+            )
+    )

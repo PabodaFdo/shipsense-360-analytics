@@ -1,0 +1,382 @@
+table FactCommercial
+	lineageTag: 89910e51-5b14-4c8b-a9b2-e6e2ac3708e1
+
+	measure 'Total Order Items' = COALESCE(SUM(FactCommercial[item_count]), 0)
+		formatString: #,##0
+		displayFolder: Core KPIs
+		lineageTag: 41d20ade-6426-40bf-b010-327020b535d4
+
+	measure 'Total Quantity' = SUM(FactCommercial[quantity])
+		formatString: #,##0
+		displayFolder: Core KPIs
+		lineageTag: b2315f52-f0bf-4daf-8409-1e9be19483b8
+
+	measure 'Recorded Line Sales' = SUM(FactCommercial[recorded_line_sales])
+		formatString: #,##0.00
+		displayFolder: Core KPIs
+		lineageTag: 2685d6ad-e69a-4194-91dd-3b278d0819ec
+
+	measure 'Recorded Discount Amount' = SUM(FactCommercial[recorded_discount_amount])
+		formatString: #,##0.00
+		displayFolder: Core KPIs
+		lineageTag: d7fd17a3-58c0-42b5-9d93-35f2062df292
+
+	measure 'Recorded Net Amount' = SUM(FactCommercial[recorded_net_amount])
+		formatString: #,##0.00
+		displayFolder: Core KPIs
+		lineageTag: f9e51ae4-eaf2-4960-81e7-745b58d3d7e0
+
+	measure 'Recorded Item Profit' = SUM(FactCommercial[recorded_item_profit])
+		formatString: #,##0.00
+		displayFolder: Core KPIs
+		lineageTag: 34bfb875-e954-451d-8664-2fd0b14a63ee
+
+	measure 'Distinct Commercial Orders' = COALESCE(DISTINCTCOUNT(FactCommercial[order_id]), 0)
+		formatString: #,##0
+		displayFolder: Commercial Efficiency
+		lineageTag: c18d8ccb-8f49-4448-b480-1a617331a5bf
+
+	measure 'Recorded Discount-to-Sales Ratio' = DIVIDE([Recorded Discount Amount], [Recorded Line Sales])
+		formatString: 0.00%
+		displayFolder: Commercial Efficiency
+		lineageTag: 2c32f480-adc8-4ed2-8315-ea2ff73e2d64
+
+	measure 'Recorded Profit-to-Net Ratio' = DIVIDE([Recorded Item Profit], [Recorded Net Amount])
+		formatString: 0.00%
+		displayFolder: Commercial Efficiency
+		lineageTag: 76065020-e79a-44e9-a72b-a03c17f45dd4
+
+	measure 'Average Recorded Sales per Order' = DIVIDE([Recorded Line Sales], [Distinct Commercial Orders])
+		formatString: #,##0.00
+		displayFolder: Commercial Efficiency
+		lineageTag: b46149d9-ef1a-403a-997a-a2e987796557
+
+	measure 'Average Recorded Profit per Order' = DIVIDE([Recorded Item Profit], [Distinct Commercial Orders])
+		formatString: #,##0.00
+		displayFolder: Commercial Efficiency
+		lineageTag: 1c362310-6c31-4207-800b-a0267fd39779
+
+	measure 'Negative-Profit Items' = CALCULATE([Total Order Items], KEEPFILTERS(FactCommercial[recorded_item_profit] < 0))
+		formatString: #,##0
+		displayFolder: Profitability Diagnostics
+		lineageTag: 3b5f7078-5bbd-49cb-b28e-56b89754f464
+
+	measure 'Negative-Profit Item Rate' = DIVIDE([Negative-Profit Items], [Total Order Items])
+		formatString: 0.00%
+		displayFolder: Profitability Diagnostics
+		lineageTag: 6f716bd6-2c9d-4713-b352-ef597020ee79
+
+	measure 'Positive Recorded Profit' = IF([Total Order Items] = 0, BLANK(), COALESCE(CALCULATE([Recorded Item Profit], KEEPFILTERS(FactCommercial[recorded_item_profit] > 0)), 0))
+		formatString: #,##0.00
+		displayFolder: Profitability Diagnostics
+		lineageTag: dca5c582-1fb8-44ae-aa27-fc8506ce08bd
+
+	measure 'Absolute Negative Profit' = IF([Total Order Items] = 0, BLANK(), -COALESCE(CALCULATE([Recorded Item Profit], KEEPFILTERS(FactCommercial[recorded_item_profit] < 0)), 0))
+		formatString: #,##0.00
+		displayFolder: Profitability Diagnostics
+		lineageTag: d96bbc43-e6b3-49af-a0ba-41545c6a91cc
+
+	measure 'Positive Profit Offset Ratio' = DIVIDE([Absolute Negative Profit], [Positive Recorded Profit])
+		formatString: 0.00%
+		displayFolder: Profitability Diagnostics
+		lineageTag: d8db51a5-8043-4c44-980a-29fe581cf292
+
+	measure 'Shipping Date - Total Order Items' = CALCULATE([Total Order Items], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0
+		displayFolder: Shipping Date KPIs
+		lineageTag: d196e132-bf74-48f6-9866-846b27c251bc
+
+	measure 'Shipping Date - Total Quantity' = CALCULATE([Total Quantity], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0
+		displayFolder: Shipping Date KPIs
+		lineageTag: 24cf52f8-0202-49db-84eb-7beeaf2048f9
+
+	measure 'Shipping Date - Recorded Line Sales' = CALCULATE([Recorded Line Sales], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0.00
+		displayFolder: Shipping Date KPIs
+		lineageTag: 64fde340-80f7-4a96-9918-2340c9f16868
+
+	measure 'Shipping Date - Recorded Discount Amount' = CALCULATE([Recorded Discount Amount], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0.00
+		displayFolder: Shipping Date KPIs
+		lineageTag: eec80177-b19e-4087-b5ca-3f07f2a6f048
+
+	measure 'Shipping Date - Recorded Net Amount' = CALCULATE([Recorded Net Amount], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0.00
+		displayFolder: Shipping Date KPIs
+		lineageTag: 838393de-af30-4af7-a466-b75d8c49f6d3
+
+	measure 'Shipping Date - Recorded Item Profit' = CALCULATE([Recorded Item Profit], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0.00
+		displayFolder: Shipping Date KPIs
+		lineageTag: d3915d52-afa0-4965-8786-d59f226c8672
+
+	measure 'Recorded Sales Share of All Products' = DIVIDE([Recorded Line Sales], CALCULATE([Recorded Line Sales], REMOVEFILTERS(DimProduct)))
+		formatString: 0.00%
+		displayFolder: Contribution Analysis
+		lineageTag: fde24dc4-131f-460b-af2b-fcc2e77f88d9
+
+	measure 'Recorded Sales Share of All Geographies' = DIVIDE([Recorded Line Sales], CALCULATE([Recorded Line Sales], REMOVEFILTERS(DimDestination)))
+		formatString: 0.00%
+		displayFolder: Contribution Analysis
+		lineageTag: b6750b6b-664c-41b9-8f5a-a15ab56d81b3
+
+	measure 'Items per Commercial Order' = DIVIDE([Total Order Items], [Distinct Commercial Orders])
+		formatString: 0.00
+		displayFolder: Order Composition
+		lineageTag: 93c48ad7-db38-46a8-afeb-6e89ddd7e5d0
+
+	measure 'Units per Commercial Order' = DIVIDE([Total Quantity], [Distinct Commercial Orders])
+		formatString: 0.00
+		displayFolder: Order Composition
+		lineageTag: 4b8bc52b-9fbc-422d-a90c-f803a8f0d017
+
+	measure 'Units per Item' = DIVIDE([Total Quantity], [Total Order Items])
+		formatString: 0.00
+		displayFolder: Order Composition
+		lineageTag: 6dab20df-0860-4f3f-9fb8-12c162335785
+
+	measure 'Recorded Sales per Unit' = DIVIDE([Recorded Line Sales], [Total Quantity])
+		formatString: #,##0.00
+		displayFolder: Order Composition
+		lineageTag: 8a19af9b-efd3-4697-9c80-7775ead94cee
+
+	measure 'Previous Month Recorded Sales' = VAR CurrentMonth = SELECTEDVALUE(DimDate[Month Start]) RETURN IF(NOT ISBLANK(CurrentMonth), IF(COUNTROWS(VALUES(DimDate[full_date])) = DAY(EOMONTH(CurrentMonth, 0)) && [Total Order Items] > 0, CALCULATE([Recorded Line Sales], FILTER(ALL(DimDate), DimDate[full_date] >= EOMONTH(CurrentMonth, -2) + 1 && DimDate[full_date] < CurrentMonth))))
+		formatString: #,##0.00
+		displayFolder: Monthly Comparisons
+		lineageTag: 10883718-473e-491f-ab21-d18af1bb0b3e
+
+	measure 'Recorded Sales MoM Change' = VAR PreviousSales = [Previous Month Recorded Sales] RETURN IF(NOT ISBLANK(PreviousSales), DIVIDE([Recorded Line Sales] - PreviousSales, PreviousSales))
+		formatString: 0.00%
+		displayFolder: Monthly Comparisons
+		lineageTag: 5ab57cfe-7ded-4b9c-9d86-f704985f7169
+
+	column order_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ff06a3f2-17f2-4906-8f16-ed344b1c70da
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0e948aa2-0856-4c4e-ad98-fb550d3f329e
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column order_date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 79e421fd-8d1d-4d4d-b9c8-c7ffb82a0154
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipping_date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: ab4a596f-2834-4925-8d3e-97209b795e55
+		summarizeBy: none
+		sourceColumn: shipping_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipping_mode_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 95d54d4b-2a07-4740-ad0c-a25f571e33cd
+		summarizeBy: none
+		sourceColumn: shipping_mode_key
+
+		annotation SummarizationSetBy = User
+
+	column destination_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c2fa335a-06a8-4d1a-afee-0bb713653dad
+		summarizeBy: none
+		sourceColumn: destination_key
+
+		annotation SummarizationSetBy = User
+
+	column customer_segment_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: da1047d2-1279-4eb8-8cdf-1188ee608fe1
+		summarizeBy: none
+		sourceColumn: customer_segment_key
+
+		annotation SummarizationSetBy = User
+
+	column fulfillment_outcome_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bce20c7a-68ad-44af-b259-4dbd01d4132e
+		summarizeBy: none
+		sourceColumn: fulfillment_outcome_key
+
+		annotation SummarizationSetBy = User
+
+	column order_status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f4e64bab-77cd-4d16-9f0b-bf9dcfec70ba
+		summarizeBy: none
+		sourceColumn: order_status_key
+
+		annotation SummarizationSetBy = User
+
+	column item_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 13050eb9-95d6-48f7-81fb-5b674e9485e5
+		summarizeBy: sum
+		sourceColumn: item_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 409d31ed-d13a-4f56-9cf9-ebc26a5a702f
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column recorded_line_sales
+		dataType: double
+		isHidden
+		lineageTag: ba216f85-5af8-48e6-98d2-3a58f2e7b6b1
+		summarizeBy: sum
+		sourceColumn: recorded_line_sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recorded_discount_amount
+		dataType: double
+		isHidden
+		lineageTag: 7ff3c025-32a0-4163-bf45-e6b8fd0aa6a3
+		summarizeBy: sum
+		sourceColumn: recorded_discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recorded_net_amount
+		dataType: double
+		isHidden
+		lineageTag: 971ac6df-06ca-4905-8098-1f0f816fa241
+		summarizeBy: sum
+		sourceColumn: recorded_net_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recorded_item_profit
+		dataType: double
+		isHidden
+		lineageTag: 8ad47885-c314-446a-bb77-0d9d732842be
+		summarizeBy: sum
+		sourceColumn: recorded_item_profit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column reported_discount_rate
+		dataType: double
+		isHidden
+		lineageTag: 40c1c918-60c8-4c01-96fd-8fbcfb4aeb7f
+		summarizeBy: sum
+		sourceColumn: reported_discount_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactCommercial = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(
+				        PostgreSQL.Database(
+				            "localhost:5432",
+				            "shipsense360"
+				        ),
+				        "SELECT
+				            order_id,
+				            product_key,
+				            order_date,
+				            shipping_date,
+				            shipping_mode_key,
+				            destination_key,
+				            customer_segment_key,
+				            fulfillment_outcome_key,
+				            order_status_key,
+				            item_count,
+				            quantity,
+				            recorded_line_sales,
+				            recorded_discount_amount,
+				            recorded_net_amount,
+				            recorded_item_profit,
+				            reported_discount_rate
+				        FROM mart.vw_commercial_item_base",
+				        null,
+				        [EnableFolding = true]
+				    ),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"order_id", Int64.Type},
+				            {"product_key", Int64.Type},
+				            {"order_date", type date},
+				            {"shipping_date", type date},
+				            {"shipping_mode_key", Int64.Type},
+				            {"destination_key", Int64.Type},
+				            {"customer_segment_key", Int64.Type},
+				            {"fulfillment_outcome_key", Int64.Type},
+				            {"order_status_key", Int64.Type},
+				            {"item_count", Int64.Type},
+				            {"quantity", Int64.Type},
+				            {"recorded_line_sales", type number},
+				            {"recorded_discount_amount", type number},
+				            {"recorded_net_amount", type number},
+				            {"recorded_item_profit", type number},
+				            {"reported_discount_rate", type number}
+				        },
+				        "en-GB"
+				    )
+				in
+				    TypedColumns
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,8 @@
+EVALUATE
+SELECTCOLUMNS(
+    INFO.MEASURES(),
+    "Measure", [Name],
+    "Format", [FormatString],
+    "Error", [ErrorMessage]
+)
+ORDER BY [Measure]

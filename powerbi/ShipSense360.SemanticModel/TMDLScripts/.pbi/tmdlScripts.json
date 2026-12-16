@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "tabOrder": [
+    "01_P74_Create_Relationships",
+    "02_P74_Create_Hierarchies",
+    "03_P75_Create_Core_Measures",
+    "04_P76A_Create_Advanced_Measures",
+    "05_P76B_Create_Filter_And_Date_Measures",
+    "06_P76C_Create_Contribution_And_Trend_Measures"
+  ],
+  "defaultTab": "06_P76C_Create_Contribution_And_Trend_Measures"
+}

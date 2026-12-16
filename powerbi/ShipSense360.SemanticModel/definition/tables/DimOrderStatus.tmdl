@@ -1,0 +1,50 @@
+table DimOrderStatus
+	lineageTag: 9783660c-9133-4111-971a-43679c53dfc3
+
+	column order_status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3bb45e56-e64a-45a0-b358-7832980ae278
+		summarizeBy: none
+		sourceColumn: order_status_key
+
+		annotation SummarizationSetBy = User
+
+	column order_status_source
+		dataType: string
+		lineageTag: 3f0ae602-0349-4e86-81fa-2f4aad2c8304
+		summarizeBy: none
+		sourceColumn: order_status_source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimOrderStatus = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(
+				        PostgreSQL.Database("localhost:5432", "shipsense360"),
+				        "SELECT
+				            order_status_key,
+				            order_status_source
+				        FROM warehouse.dim_order_status",
+				        null,
+				        [EnableFolding = true]
+				    ),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"order_status_key", Int64.Type},
+				            {"order_status_source", type text}
+				        },
+				        "en-GB"
+				    )
+				in
+				    TypedColumns
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

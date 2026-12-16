@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ShipSense360"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4ed7101a-8c16-4495-952e-183e5a8a4d8c"
+  }
+}

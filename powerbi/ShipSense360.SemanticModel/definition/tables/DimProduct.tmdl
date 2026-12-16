@@ -1,0 +1,146 @@
+table DimProduct
+	lineageTag: f6b8987c-15f2-40fb-a7d4-5f01187ec990
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 09df4a93-1c22-46a6-86a3-4c52cb19e8c3
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b11b6927-b634-4c45-942b-4b18f2cddf40
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column product_name
+		dataType: string
+		lineageTag: 4ac4b10d-baff-415c-8b1f-a1a0844f212c
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0e317129-59d0-45bb-a819-ebe824790ba5
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = User
+
+	column category_name
+		dataType: string
+		isHidden
+		lineageTag: 08b57c43-4008-4e7f-a727-9bb5f15c24b4
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 66d6dae9-6a3b-4698-910c-9706a36a94f4
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = User
+
+	column department_name
+		dataType: string
+		lineageTag: d13b6fd1-56a9-4bbe-8882-e1a0a4540e22
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_label
+		dataType: string
+		lineageTag: eaa0dc07-548d-4a1a-9022-f760d2c80eaa
+		summarizeBy: none
+		sourceColumn: category_label
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Product Hierarchy'
+		lineageTag: 10319c20-186c-442e-aa1d-4724819a21ef
+
+		level Department
+			lineageTag: 26c7adfa-9f01-41e2-857f-5a23c6bc56ac
+			column: department_name
+
+		level Category
+			lineageTag: 3232ef3a-5973-406c-b175-80277d0041b1
+			column: category_label
+
+		level Product
+			lineageTag: 4266467f-3d11-41cc-8fdc-18ee1b2ef70b
+			column: product_name
+
+	partition DimProduct = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(
+				        PostgreSQL.Database("localhost:5432", "shipsense360"),
+				        "SELECT
+				            product_key,
+				            product_id,
+				            product_name,
+				            category_id,
+				            category_name,
+				            department_id,
+				            department_name
+				        FROM warehouse.dim_product",
+				        null,
+				        [EnableFolding = true]
+				    ),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"product_key", Int64.Type},
+				            {"product_id", Int64.Type},
+				            {"product_name", type text},
+				            {"category_id", Int64.Type},
+				            {"category_name", type text},
+				            {"department_id", Int64.Type},
+				            {"department_name", type text}
+				        },
+				        "en-GB"
+				    ),
+				
+				    CategoryLabels = Table.AddColumn(
+				        TypedColumns,
+				        "category_label",
+				        each
+				            if [category_name] = "Electronics"
+				                and List.Contains({13, 37}, [category_id])
+				            then
+				                [category_name]
+				                    & " ("
+				                    & Text.From([category_id], "en-GB")
+				                    & ")"
+				            else
+				                [category_name],
+				        type text
+				    )
+				in
+				    CategoryLabels
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,54 @@
+
+createOrReplace
+
+	ref table DimDate
+
+		hierarchy 'Calendar Hierarchy'
+
+			level Year
+				ordinal: 0
+				column: Year
+
+			level Quarter
+				ordinal: 1
+				column: Quarter
+
+			level Month
+				ordinal: 2
+				column: 'Month Name'
+
+			level Date
+				ordinal: 3
+				column: full_date
+
+	ref table DimProduct
+
+		hierarchy 'Product Hierarchy'
+
+			level Department
+				ordinal: 0
+				column: department_name
+
+			level Category
+				ordinal: 1
+				column: category_label
+
+			level Product
+				ordinal: 2
+				column: product_name
+
+	ref table DimDestination
+
+		hierarchy 'Geographic Hierarchy'
+
+			level Market
+				ordinal: 0
+				column: market
+
+			level Region
+				ordinal: 1
+				column: order_region
+
+			level Country
+				ordinal: 2
+				column: order_country

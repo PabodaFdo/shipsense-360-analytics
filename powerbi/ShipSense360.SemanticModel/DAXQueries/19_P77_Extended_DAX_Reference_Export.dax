@@ -1,0 +1,365 @@
+// ShipSense 360 V3.0 | Phase 7.7C extended reference
+// 92 aggregate rows; matches SQL query 25. No raw order identifiers.
+DEFINE
+
+    VAR S18 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("LOG-01", "Total Orders", VAR MetricValue = [Total Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("LOG-02", "Eligible Orders", VAR MetricValue = [Eligible Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("LOG-03", "Late Orders", VAR MetricValue = [Late Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("COM-03", "Recorded Line Sales", VAR MetricValue = [Recorded Line Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            DimShippingMode[shipping_mode] = "Standard Class",
+            DimDestination[market] = "Europe",
+            DimCustomerSegment[customer_segment] = "Consumer"
+        ),
+            "scenario_id", "S18",
+            "scenario_name", "Europe Standard Class Consumer",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "Standard Class",
+            "market", "Europe",
+            "order_region", "NULL",
+            "customer_segment", "Consumer",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S19 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            DimDestination[market] = "Europe",
+            DimCustomerSegment[customer_segment] = "Consumer",
+            DimProduct[category_id] IN {13,37}
+        ),
+            "scenario_id", "S19",
+            "scenario_name", "Europe Consumer Electronics categories",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "Europe",
+            "order_region", "NULL",
+            "customer_segment", "Consumer",
+            "product_key", "NULL",
+            "category_ids", "13,37",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S20 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 1, 1) && DimDate[full_date] < DATE(2018, 2, 1))
+        ),
+            "scenario_id", "S20",
+            "scenario_name", "January 2018",
+            "date_role", "ORDER",
+            "date_from", "2018-01-01",
+            "date_to_exclusive", "2018-02-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S21 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2017, 10, 1) && DimDate[full_date] < DATE(2017, 11, 1))
+        ),
+            "scenario_id", "S21",
+            "scenario_name", "October 2017",
+            "date_role", "ORDER",
+            "date_from", "2017-10-01",
+            "date_to_exclusive", "2017-11-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S22 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2015, 1, 1) && DimDate[full_date] < DATE(2015, 2, 1))
+        ),
+            "scenario_id", "S22",
+            "scenario_name", "First observed month",
+            "date_role", "ORDER",
+            "date_from", "2015-01-01",
+            "date_to_exclusive", "2015-02-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S23 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 2, 1) && DimDate[full_date] < DATE(2018, 3, 1))
+        ),
+            "scenario_id", "S23",
+            "scenario_name", "Empty February order month",
+            "date_role", "ORDER",
+            "date_from", "2018-02-01",
+            "date_to_exclusive", "2018-03-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S24 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 1, 1) && DimDate[full_date] < DATE(2018, 1, 16))
+        ),
+            "scenario_id", "S24",
+            "scenario_name", "Partial January month",
+            "date_role", "ORDER",
+            "date_from", "2018-01-01",
+            "date_to_exclusive", "2018-01-16",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S25 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2017, 12, 1) && DimDate[full_date] < DATE(2018, 2, 1))
+        ),
+            "scenario_id", "S25",
+            "scenario_name", "December and January",
+            "date_role", "ORDER",
+            "date_from", "2017-12-01",
+            "date_to_exclusive", "2018-02-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S26 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            DimProduct[product_key] = 0
+        ),
+            "scenario_id", "S26",
+            "scenario_name", "Unknown product",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "0",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S27 =
+        SELECTCOLUMNS(
+            CALCULATETABLE(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            FILTER(ALL(DimDate), DimDate[full_date] >= DATE(2018, 1, 1) && DimDate[full_date] < DATE(2018, 2, 1)),
+            DimCustomerSegment[customer_segment] = "Consumer"
+        ),
+            "scenario_id", "S27",
+            "scenario_name", "January Consumer",
+            "date_role", "ORDER",
+            "date_from", "2018-01-01",
+            "date_to_exclusive", "2018-02-01",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "Consumer",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+    VAR S28 =
+        SELECTCOLUMNS(
+            {
+                ("EXT-01", "Order Share of All Geographies", VAR MetricValue = [Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-02", "Late Order Share of All Geographies", VAR MetricValue = [Late Order Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-03", "Recorded Sales Share of All Products", VAR MetricValue = [Recorded Sales Share of All Products] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-04", "Recorded Sales Share of All Geographies", VAR MetricValue = [Recorded Sales Share of All Geographies] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-05", "Previous Month Orders", VAR MetricValue = [Previous Month Orders] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-06", "Orders MoM Change", VAR MetricValue = [Orders MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-07", "Previous Month Recorded Sales", VAR MetricValue = [Previous Month Recorded Sales] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US"))),
+                ("EXT-08", "Recorded Sales MoM Change", VAR MetricValue = [Recorded Sales MoM Change] RETURN IF(ISBLANK(MetricValue), "NULL", FORMAT(MetricValue, "0.0000000000000000E+00", "en-US")))
+            },
+            "scenario_id", "S28",
+            "scenario_name", "Unfiltered",
+            "date_role", "ORDER",
+            "date_from", "NULL",
+            "date_to_exclusive", "NULL",
+            "shipping_mode", "NULL",
+            "market", "NULL",
+            "order_region", "NULL",
+            "customer_segment", "NULL",
+            "product_key", "NULL",
+            "category_ids", "NULL",
+            "fulfillment_outcome", "NULL",
+            "metric_id", [Value1],
+            "measure_name", [Value2],
+            "dax_value", [Value3]
+        )
+
+EVALUATE
+    UNION(S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28)
+ORDER BY [scenario_id], [metric_id]

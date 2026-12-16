@@ -1,0 +1,239 @@
+
+// ShipSense 360 - V3.0
+// Phase 7.6B - Product and shipping-date validation
+
+EVALUATE
+
+VAR SelectedProduct =
+    MIN(FactCommercial[product_key])
+
+VAR ParentOrders =
+    CALCULATETABLE(
+        DISTINCT(FactCommercial[order_id]),
+        FactCommercial[product_key] = SelectedProduct
+    )
+
+VAR DirectProductOrders =
+    FILTER(
+        FactLogistics,
+        FactLogistics[order_id] IN ParentOrders
+    )
+
+VAR ExpectedProductOrders =
+    COALESCE(COUNTROWS(DirectProductOrders), 0)
+
+VAR ExpectedEligibleOrders =
+    COALESCE(
+        SUMX(
+            DirectProductOrders,
+            FactLogistics[eligible_order_count]
+        ),
+        0
+    )
+
+VAR ExpectedLateOrders =
+    COALESCE(
+        SUMX(
+            DirectProductOrders,
+            FactLogistics[late_order_count]
+        ),
+        0
+    )
+
+VAR FebruaryDates =
+    FILTER(
+        ALL(DimDate),
+        DimDate[full_date] >= DATE(2018, 2, 1)
+            && DimDate[full_date] < DATE(2018, 3, 1)
+    )
+
+VAR FebruaryItems =
+    FILTER(
+        FactCommercial,
+        FactCommercial[shipping_date] >= DATE(2018, 2, 1)
+            && FactCommercial[shipping_date] < DATE(2018, 3, 1)
+    )
+
+VAR FebruaryProduct =
+    MINX(
+        FebruaryItems,
+        FactCommercial[product_key]
+    )
+
+VAR FebruaryParentOrders =
+    DISTINCT(
+        SELECTCOLUMNS(
+            FILTER(
+                FebruaryItems,
+                FactCommercial[product_key] = FebruaryProduct
+            ),
+            "ParentOrder", FactCommercial[order_id]
+        )
+    )
+
+VAR ExpectedCombinedOrders =
+    COALESCE(
+        COUNTROWS(
+            FILTER(
+                FactLogistics,
+                FactLogistics[order_id] IN FebruaryParentOrders
+                    && FactLogistics[shipping_date] >= DATE(2018, 2, 1)
+                    && FactLogistics[shipping_date] < DATE(2018, 3, 1)
+            )
+        ),
+        0
+    )
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            (
+                "Product-aware unfiltered baseline",
+                [Product-Aware Total Orders],
+                65752, 0
+            ),
+            (
+                "Ordinary logistics product isolation",
+                CALCULATE(
+                    [Total Orders],
+                    DimProduct[product_key] = SelectedProduct
+                ),
+                65752, 0
+            ),
+            (
+                "Product-filtered total orders",
+                CALCULATE(
+                    [Product-Aware Total Orders],
+                    DimProduct[product_key] = SelectedProduct
+                ),
+                ExpectedProductOrders, 0
+            ),
+            (
+                "Product-filtered eligible orders",
+                CALCULATE(
+                    [Product-Aware Eligible Orders],
+                    DimProduct[product_key] = SelectedProduct
+                ),
+                ExpectedEligibleOrders, 0
+            ),
+            (
+                "Product-filtered late orders",
+                CALCULATE(
+                    [Product-Aware Late Orders],
+                    DimProduct[product_key] = SelectedProduct
+                ),
+                ExpectedLateOrders, 0
+            ),
+            (
+                "Product-filtered late fulfillment rate",
+                CALCULATE(
+                    [Product-Aware Late Fulfillment Rate],
+                    DimProduct[product_key] = SelectedProduct
+                ),
+                DIVIDE(ExpectedLateOrders, ExpectedEligibleOrders),
+                0.000000001
+            ),
+            (
+                "February order-date orders",
+                CALCULATE(
+                    [Total Orders],
+                    FebruaryDates
+                ),
+                0, 0
+            ),
+            (
+                "February shipping-date orders",
+                CALCULATE(
+                    [Shipping Date - Total Orders],
+                    FebruaryDates
+                ),
+                248, 0
+            ),
+            (
+                "February shipping-date items",
+                CALCULATE(
+                    [Shipping Date - Total Order Items],
+                    FebruaryDates
+                ),
+                248, 0
+            ),
+            (
+                "February shipping-date sales",
+                CALCULATE(
+                    [Shipping Date - Recorded Line Sales],
+                    FebruaryDates
+                ),
+                SUMX(
+                    FebruaryItems,
+                    FactCommercial[recorded_line_sales]
+                ),
+                0.0001
+            ),
+            (
+                "Combined product and shipping-date orders",
+                CALCULATE(
+                    [Shipping Date - Total Orders],
+                    FebruaryDates,
+                    DimProduct[product_key] = FebruaryProduct
+                ),
+                ExpectedCombinedOrders, 0
+            ),
+            (
+                "Empty product population count",
+                CALCULATE(
+                    [Product-Aware Total Orders],
+                    DimProduct[product_key] = 0
+                ),
+                0, 0
+            ),
+            (
+                "Empty product population rate",
+                IF(
+                    ISBLANK(
+                        CALCULATE(
+                            [Product-Aware Late Fulfillment Rate],
+                            DimProduct[product_key] = 0
+                        )
+                    ),
+                    1, 0
+                ),
+                1, 0
+            ),
+            (
+                "Empty order-date commercial amount",
+                IF(
+                    ISBLANK(
+                        CALCULATE(
+                            [Recorded Line Sales],
+                            FebruaryDates
+                        )
+                    ),
+                    1, 0
+                ),
+                1, 0
+            )
+        },
+        "Validation Check", [Value1],
+        "Actual", [Value2],
+        "Expected", [Value3],
+        "Tolerance", [Value4]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference", [Actual] - [Expected],
+        "Status",
+            SWITCH(
+                TRUE(),
+                ISBLANK([Actual])
+                    && ISBLANK([Expected]), "PASS",
+                ISBLANK([Actual])
+                    || ISBLANK([Expected]), "FAIL",
+                ABS([Actual] - [Expected])
+                    <= [Tolerance], "PASS",
+                "FAIL"
+            )
+    )
+
+ORDER BY [Validation Check]

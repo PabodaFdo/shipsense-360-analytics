@@ -1,0 +1,7 @@
+// ShipSense 360
+// Phase 7.4 - Relationship inventory
+
+EVALUATE
+INFO.VIEW.RELATIONSHIPS()
+
+ORDER BY [Name]

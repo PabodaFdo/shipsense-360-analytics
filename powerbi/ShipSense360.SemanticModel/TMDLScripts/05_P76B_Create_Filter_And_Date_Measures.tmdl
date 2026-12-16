@@ -1,0 +1,118 @@
+
+createOrReplace
+
+	ref table FactLogistics
+
+		measure 'Product-Aware Total Orders' = IF(ISFILTERED(DimProduct), CALCULATE([Total Orders], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Total Orders])
+			formatString: #,##0
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Eligible Orders' = IF(ISFILTERED(DimProduct), CALCULATE([Eligible Orders], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Eligible Orders])
+			formatString: #,##0
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Late Orders' = IF(ISFILTERED(DimProduct), CALCULATE([Late Orders], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Late Orders])
+			formatString: #,##0
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Late Fulfillment Rate' = DIVIDE([Product-Aware Late Orders], [Product-Aware Eligible Orders])
+			formatString: 0.00%
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Cancelled Orders' = IF(ISFILTERED(DimProduct), CALCULATE([Cancelled Orders], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Cancelled Orders])
+			formatString: #,##0
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Cancellation Rate' = DIVIDE([Product-Aware Cancelled Orders], [Product-Aware Total Orders])
+			formatString: 0.00%
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Average Actual Shipping Days' = IF(ISFILTERED(DimProduct), CALCULATE([Average Actual Shipping Days], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Average Actual Shipping Days])
+			formatString: 0.00
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Average Scheduled Shipping Days' = IF(ISFILTERED(DimProduct), CALCULATE([Average Scheduled Shipping Days], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Average Scheduled Shipping Days])
+			formatString: 0.00
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Average Shipping Days Difference' = IF(ISFILTERED(DimProduct), CALCULATE([Average Shipping Days Difference], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Average Shipping Days Difference])
+			formatString: 0.00
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware On-Schedule Rate' = IF(ISFILTERED(DimProduct), CALCULATE([On-Schedule Rate], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [On-Schedule Rate])
+			formatString: 0.00%
+			displayFolder: Product-Aware Logistics
+
+		measure 'Product-Aware Early Fulfillment Rate' = IF(ISFILTERED(DimProduct), CALCULATE([Early Fulfillment Rate], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Early Fulfillment Rate])
+			formatString: 0.00%
+			displayFolder: Product-Aware Logistics
+
+		measure 'Shipping Date - Total Orders' = CALCULATE([Product-Aware Total Orders], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Eligible Orders' = CALCULATE([Product-Aware Eligible Orders], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Late Orders' = CALCULATE([Product-Aware Late Orders], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Late Fulfillment Rate' = DIVIDE([Shipping Date - Late Orders], [Shipping Date - Eligible Orders])
+			formatString: 0.00%
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Cancelled Orders' = CALCULATE([Product-Aware Cancelled Orders], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Cancellation Rate' = DIVIDE([Shipping Date - Cancelled Orders], [Shipping Date - Total Orders])
+			formatString: 0.00%
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Average Actual Shipping Days' = CALCULATE([Product-Aware Average Actual Shipping Days], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: 0.00
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Average Scheduled Shipping Days' = CALCULATE([Product-Aware Average Scheduled Shipping Days], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: 0.00
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Average Shipping Days Difference' = CALCULATE([Product-Aware Average Shipping Days Difference], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: 0.00
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - On-Schedule Rate' = CALCULATE([Product-Aware On-Schedule Rate], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: 0.00%
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Early Fulfillment Rate' = CALCULATE([Product-Aware Early Fulfillment Rate], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: 0.00%
+			displayFolder: Shipping Date KPIs
+
+	ref table FactCommercial
+
+		measure 'Shipping Date - Total Order Items' = CALCULATE([Total Order Items], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Total Quantity' = CALCULATE([Total Quantity], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Recorded Line Sales' = CALCULATE([Recorded Line Sales], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0.00
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Recorded Discount Amount' = CALCULATE([Recorded Discount Amount], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0.00
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Recorded Net Amount' = CALCULATE([Recorded Net Amount], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0.00
+			displayFolder: Shipping Date KPIs
+
+		measure 'Shipping Date - Recorded Item Profit' = CALCULATE([Recorded Item Profit], USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+			formatString: #,##0.00
+			displayFolder: Shipping Date KPIs

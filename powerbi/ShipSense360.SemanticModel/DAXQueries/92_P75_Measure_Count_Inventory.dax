@@ -1,0 +1,8 @@
+EVALUATE
+GROUPBY(
+    INFO.VIEW.MEASURES(),
+    [Table],
+    "Measure Count",
+    COUNTX(CURRENTGROUP(), 1)
+)
+ORDER BY [Table]

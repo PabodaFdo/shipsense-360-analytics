@@ -1,0 +1,45 @@
+
+// ShipSense 360
+// Phase 7.4 - Relationship metadata validation
+
+EVALUATE
+
+VAR Relationships =
+    INFO.VIEW.RELATIONSHIPS()
+
+VAR Checks =
+    SELECTCOLUMNS(
+        {
+            ("Total Relationships",
+                COUNTROWS(Relationships), 15),
+
+            ("Active Relationships",
+                COUNTROWS(
+                    FILTER(Relationships, [IsActive] = TRUE())
+                ), 13),
+
+            ("Inactive Relationships",
+                COUNTROWS(
+                    FILTER(Relationships, [IsActive] = FALSE())
+                ), 2),
+
+            ("Logistics Rows",
+                COUNTROWS(FactLogistics), 65752),
+
+            ("Commercial Rows",
+                COUNTROWS(FactCommercial), 180519)
+        },
+        "Validation Check", [Value1],
+        "Actual", COALESCE([Value2], 0),
+        "Expected", [Value3]
+    )
+
+RETURN
+    ADDCOLUMNS(
+        Checks,
+        "Difference", [Actual] - [Expected],
+        "Status",
+            IF([Actual] == [Expected], "PASS", "FAIL")
+    )
+
+ORDER BY [Validation Check]

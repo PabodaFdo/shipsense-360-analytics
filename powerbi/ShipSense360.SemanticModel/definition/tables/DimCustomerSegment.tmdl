@@ -1,0 +1,53 @@
+table DimCustomerSegment
+	lineageTag: b601a4cc-3139-4e35-8336-0d4599ca6778
+
+	column customer_segment_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1a1ed3c6-a0fc-411d-9d38-fd1b8bb4ed1f
+		summarizeBy: none
+		sourceColumn: customer_segment_key
+
+		annotation SummarizationSetBy = User
+
+	column customer_segment
+		dataType: string
+		lineageTag: 1b65aadd-449f-4c11-bf27-b49fbb44fc9c
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCustomerSegment = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(
+				        PostgreSQL.Database(
+				            "localhost:5432",
+				            "shipsense360"
+				        ),
+				        "SELECT
+				            customer_segment_key,
+				            customer_segment
+				        FROM warehouse.dim_customer_segment",
+				        null,
+				        [EnableFolding = true]
+				    ),
+				
+				    TypedColumns = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"customer_segment_key", Int64.Type},
+				            {"customer_segment", type text}
+				        },
+				        "en-GB"
+				    )
+				in
+				    TypedColumns
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

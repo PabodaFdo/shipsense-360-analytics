@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "35ae3ffab7655f7ce046",
+  "position": {
+    "x": 26,
+    "y": 88,
+    "z": 1000,
+    "height": 44,
+    "width": 650,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "S"
+                  },
+                  {
+                    "value": "upply Chain Intelligence & Business Analytics",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#b8c7d6"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

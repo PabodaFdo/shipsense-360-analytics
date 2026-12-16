@@ -1,0 +1,523 @@
+table FactLogistics
+	lineageTag: bda45091-c6ac-4dfe-9233-e6493c6416a8
+
+	measure 'Total Orders' = COALESCE(SUM(FactLogistics[order_count]), 0)
+		formatString: #,##0
+		displayFolder: Core KPIs
+		lineageTag: c90aec7b-0555-4383-998f-e7a2d54a6a18
+
+	measure 'Eligible Orders' = COALESCE(SUM(FactLogistics[eligible_order_count]), 0)
+		formatString: #,##0
+		displayFolder: Core KPIs
+		lineageTag: 9cfa89d8-f9af-4620-a5cf-bec5986ac326
+
+	measure 'Late Orders' = COALESCE(SUM(FactLogistics[late_order_count]), 0)
+		formatString: #,##0
+		displayFolder: Core KPIs
+		lineageTag: e950a259-ff0d-4cee-bf3f-18ce954588a8
+
+	measure 'Late Fulfillment Rate' = DIVIDE([Late Orders], [Eligible Orders])
+		formatString: 0.00%
+		displayFolder: Core KPIs
+		lineageTag: 2e25566a-8860-420d-a122-7db11b3f2c15
+
+	measure 'Cancelled Orders' = COALESCE(SUM(FactLogistics[cancelled_order_count]), 0)
+		formatString: #,##0
+		displayFolder: Core KPIs
+		lineageTag: c8a1d6d8-2616-458b-9d53-62239de458da
+
+	measure 'Cancellation Rate' = DIVIDE([Cancelled Orders], [Total Orders])
+		formatString: 0.00%
+		displayFolder: Core KPIs
+		lineageTag: 7a99b903-c27e-4cb4-988f-290a602c3da1
+
+	measure 'Average Actual Shipping Days' = DIVIDE(SUM(FactLogistics[eligible_actual_shipping_days]), [Eligible Orders])
+		formatString: 0.00
+		displayFolder: Core KPIs
+		lineageTag: a542d32d-3aef-474f-a124-6180f1739cbf
+
+	measure 'Average Scheduled Shipping Days' = DIVIDE(SUM(FactLogistics[eligible_scheduled_shipping_days]), [Eligible Orders])
+		formatString: 0.00
+		displayFolder: Core KPIs
+		lineageTag: e2df3f38-1643-46bf-a427-c570c56de1a2
+
+	measure 'Average Shipping Days Difference' = DIVIDE(SUM(FactLogistics[eligible_shipping_days_difference]), [Eligible Orders])
+		formatString: 0.00
+		displayFolder: Core KPIs
+		lineageTag: fa02dcec-0a54-4713-bb80-51e1eec206ae
+
+	measure 'On-Schedule Rate' = DIVIDE(COALESCE(SUM(FactLogistics[on_schedule_order_count]), 0), [Eligible Orders])
+		formatString: 0.00%
+		displayFolder: Core KPIs
+		lineageTag: 9cde45af-4883-44b9-b584-42333ea84f16
+
+	measure 'Early Fulfillment Rate' = DIVIDE(COALESCE(SUM(FactLogistics[early_order_count]), 0), [Eligible Orders])
+		formatString: 0.00%
+		displayFolder: Core KPIs
+		lineageTag: fbc0d899-4a8e-46cd-a0d2-2331758874cc
+
+	measure 'On-Schedule Orders' = COALESCE(SUM(FactLogistics[on_schedule_order_count]), 0)
+		formatString: #,##0
+		displayFolder: Supporting KPIs
+		lineageTag: 44d28fa5-434b-4336-8185-d5f27c7fa736
+
+	measure 'Early Orders' = COALESCE(SUM(FactLogistics[early_order_count]), 0)
+		formatString: #,##0
+		displayFolder: Supporting KPIs
+		lineageTag: efdcfb89-ec09-4bc1-84fa-46be6b33d416
+
+	measure 'Consistent Cancelled Orders' = COALESCE(SUM(FactLogistics[consistent_cancelled_order_count]), 0)
+		formatString: #,##0
+		displayFolder: Supporting KPIs
+		lineageTag: e20ad396-facc-44de-9ce8-6e14cf350b98
+
+	measure 'Unknown Outcome Orders' = COALESCE(SUM(FactLogistics[unknown_outcome_order_count]), 0)
+		formatString: #,##0
+		displayFolder: Supporting KPIs
+		lineageTag: cc0e3644-f769-4757-9c5a-ab5a9088e527
+
+	measure 'Conflicting Outcome Orders' = COALESCE(SUM(FactLogistics[conflicting_outcome_order_count]), 0)
+		formatString: #,##0
+		displayFolder: Supporting KPIs
+		lineageTag: 6d68fc0e-a530-40fb-b8fd-951220f58ce9
+
+	measure 'Total Actual Shipping Days' = SUM(FactLogistics[eligible_actual_shipping_days])
+		formatString: #,##0
+		displayFolder: Supporting KPIs
+		lineageTag: 4cc4bfc6-ab4a-4055-b2fb-e0e63a58e940
+
+	measure 'Total Scheduled Shipping Days' = SUM(FactLogistics[eligible_scheduled_shipping_days])
+		formatString: #,##0
+		displayFolder: Supporting KPIs
+		lineageTag: 7c747a1f-2438-4329-8cf5-0a52ee7a80b1
+
+	measure 'Total Shipping Days Difference' = SUM(FactLogistics[eligible_shipping_days_difference])
+		formatString: #,##0
+		displayFolder: Supporting KPIs
+		lineageTag: ee7cc4e4-8a59-418f-bff8-130a909aa0ab
+
+	measure 'Severe Late Orders' = CALCULATE([Late Orders], KEEPFILTERS(FactLogistics[eligible_shipping_days_difference] >= 3))
+		formatString: #,##0
+		displayFolder: Delay Severity
+		lineageTag: 1c62bf46-76e1-48ef-b1eb-0bb002f1a86c
+
+	measure 'Positive Delay Days' = IF([Eligible Orders] = 0, BLANK(), COALESCE(CALCULATE([Total Shipping Days Difference], KEEPFILTERS(FactLogistics[late_order_count] = 1), KEEPFILTERS(FactLogistics[eligible_shipping_days_difference] > 0)), 0))
+		formatString: #,##0
+		displayFolder: Delay Severity
+		lineageTag: e7e61938-a96a-4e1b-b595-2e4e210cd72a
+
+	measure 'Severe Late Share' = DIVIDE([Severe Late Orders], [Late Orders])
+		formatString: 0.00%
+		displayFolder: Delay Severity
+		lineageTag: a70ef433-20ce-4d87-ae86-981997c488b6
+
+	measure 'Product-Aware Total Orders' = IF(ISFILTERED(DimProduct), CALCULATE([Total Orders], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Total Orders])
+		formatString: #,##0
+		displayFolder: Product-Aware Logistics
+		lineageTag: 7ca75f89-4c21-4c24-baf3-a5a24a8e932b
+
+	measure 'Product-Aware Eligible Orders' = IF(ISFILTERED(DimProduct), CALCULATE([Eligible Orders], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Eligible Orders])
+		formatString: #,##0
+		displayFolder: Product-Aware Logistics
+		lineageTag: 124b5ef5-8a67-40d9-b7e4-11768a3a26f8
+
+	measure 'Product-Aware Late Orders' = IF(ISFILTERED(DimProduct), CALCULATE([Late Orders], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Late Orders])
+		formatString: #,##0
+		displayFolder: Product-Aware Logistics
+		lineageTag: 04b3d5f5-d966-4f44-af5a-95440c39d13b
+
+	measure 'Product-Aware Late Fulfillment Rate' = DIVIDE([Product-Aware Late Orders], [Product-Aware Eligible Orders])
+		formatString: 0.00%
+		displayFolder: Product-Aware Logistics
+		lineageTag: a07c066c-2f32-48e5-bf66-75ac218073ac
+
+	measure 'Product-Aware Cancelled Orders' = IF(ISFILTERED(DimProduct), CALCULATE([Cancelled Orders], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Cancelled Orders])
+		formatString: #,##0
+		displayFolder: Product-Aware Logistics
+		lineageTag: 7405d9f6-dd2b-4eda-8cbb-f5373d31d2ed
+
+	measure 'Product-Aware Cancellation Rate' = DIVIDE([Product-Aware Cancelled Orders], [Product-Aware Total Orders])
+		formatString: 0.00%
+		displayFolder: Product-Aware Logistics
+		lineageTag: 4b12eba4-0a6b-4d9b-845e-6f6b37d933c8
+
+	measure 'Product-Aware Average Actual Shipping Days' = IF(ISFILTERED(DimProduct), CALCULATE([Average Actual Shipping Days], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Average Actual Shipping Days])
+		formatString: 0.00
+		displayFolder: Product-Aware Logistics
+		lineageTag: 306fb4a8-d94a-4939-a171-c22623a95169
+
+	measure 'Product-Aware Average Scheduled Shipping Days' = IF(ISFILTERED(DimProduct), CALCULATE([Average Scheduled Shipping Days], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Average Scheduled Shipping Days])
+		formatString: 0.00
+		displayFolder: Product-Aware Logistics
+		lineageTag: 5a528bb8-277c-4b41-9095-e23eabf25bd5
+
+	measure 'Product-Aware Average Shipping Days Difference' = IF(ISFILTERED(DimProduct), CALCULATE([Average Shipping Days Difference], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Average Shipping Days Difference])
+		formatString: 0.00
+		displayFolder: Product-Aware Logistics
+		lineageTag: d453fa5d-00a5-4071-8c85-818b4d50dbb1
+
+	measure 'Product-Aware On-Schedule Rate' = IF(ISFILTERED(DimProduct), CALCULATE([On-Schedule Rate], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [On-Schedule Rate])
+		formatString: 0.00%
+		displayFolder: Product-Aware Logistics
+		lineageTag: c70c3bbe-1c21-4ad5-b65d-51dd4dcf495e
+
+	measure 'Product-Aware Early Fulfillment Rate' = IF(ISFILTERED(DimProduct), CALCULATE([Early Fulfillment Rate], KEEPFILTERS(TREATAS(DISTINCT(FactCommercial[order_id]), FactLogistics[order_id]))), [Early Fulfillment Rate])
+		formatString: 0.00%
+		displayFolder: Product-Aware Logistics
+		lineageTag: 44fa27bd-354f-4311-98fc-4e0a5d082be1
+
+	measure 'Shipping Date - Total Orders' = CALCULATE([Product-Aware Total Orders], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0
+		displayFolder: Shipping Date KPIs
+		lineageTag: 1735a482-4b08-416f-a40f-b4416fd82547
+
+	measure 'Shipping Date - Eligible Orders' = CALCULATE([Product-Aware Eligible Orders], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0
+		displayFolder: Shipping Date KPIs
+		lineageTag: 5dac0f95-36da-42ee-9c98-313b60357803
+
+	measure 'Shipping Date - Late Orders' = CALCULATE([Product-Aware Late Orders], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0
+		displayFolder: Shipping Date KPIs
+		lineageTag: 50b47bf8-1b1f-494f-8406-32a174602bbc
+
+	measure 'Shipping Date - Late Fulfillment Rate' = DIVIDE([Shipping Date - Late Orders], [Shipping Date - Eligible Orders])
+		formatString: 0.00%
+		displayFolder: Shipping Date KPIs
+		lineageTag: cf93d0f6-ec85-43f1-b2d8-b69c9d762b12
+
+	measure 'Shipping Date - Cancelled Orders' = CALCULATE([Product-Aware Cancelled Orders], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: #,##0
+		displayFolder: Shipping Date KPIs
+		lineageTag: e1c4e062-cf8e-4374-86f2-90c62f49e8cc
+
+	measure 'Shipping Date - Cancellation Rate' = DIVIDE([Shipping Date - Cancelled Orders], [Shipping Date - Total Orders])
+		formatString: 0.00%
+		displayFolder: Shipping Date KPIs
+		lineageTag: 071d71bc-7970-44d4-bc36-d392ed7978c1
+
+	measure 'Shipping Date - Average Actual Shipping Days' = CALCULATE([Product-Aware Average Actual Shipping Days], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: 0.00
+		displayFolder: Shipping Date KPIs
+		lineageTag: 6b114afd-48d1-47db-9de1-dedaf5c366b4
+
+	measure 'Shipping Date - Average Scheduled Shipping Days' = CALCULATE([Product-Aware Average Scheduled Shipping Days], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: 0.00
+		displayFolder: Shipping Date KPIs
+		lineageTag: 12c85595-0c19-4580-8ebb-71f406f4cabf
+
+	measure 'Shipping Date - Average Shipping Days Difference' = CALCULATE([Product-Aware Average Shipping Days Difference], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: 0.00
+		displayFolder: Shipping Date KPIs
+		lineageTag: 3ba79c59-be83-4bd6-adb2-269c6656cc0a
+
+	measure 'Shipping Date - On-Schedule Rate' = CALCULATE([Product-Aware On-Schedule Rate], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: 0.00%
+		displayFolder: Shipping Date KPIs
+		lineageTag: fbe9356d-2cba-456b-a40f-b08db1899910
+
+	measure 'Shipping Date - Early Fulfillment Rate' = CALCULATE([Product-Aware Early Fulfillment Rate], USERELATIONSHIP(FactLogistics[shipping_date], DimDate[full_date]), USERELATIONSHIP(FactCommercial[shipping_date], DimDate[full_date]))
+		formatString: 0.00%
+		displayFolder: Shipping Date KPIs
+		lineageTag: 6ed8e1b6-c37f-4aaa-92e9-7fdcd9313b6f
+
+	measure 'Order Share of All Geographies' = DIVIDE([Product-Aware Total Orders], CALCULATE([Product-Aware Total Orders], REMOVEFILTERS(DimDestination)))
+		formatString: 0.00%
+		displayFolder: Contribution Analysis
+		lineageTag: 875586d2-ad43-46c8-8df6-e8519025250b
+
+	measure 'Late Order Share of All Geographies' = DIVIDE([Product-Aware Late Orders], CALCULATE([Product-Aware Late Orders], REMOVEFILTERS(DimDestination)))
+		formatString: 0.00%
+		displayFolder: Contribution Analysis
+		lineageTag: 3f9c6ed2-ccfd-4bb1-8e76-d76c43d6b371
+
+	measure 'Previous Month Orders' = VAR CurrentMonth = SELECTEDVALUE(DimDate[Month Start]) RETURN IF(NOT ISBLANK(CurrentMonth), IF(COUNTROWS(VALUES(DimDate[full_date])) = DAY(EOMONTH(CurrentMonth, 0)) && [Product-Aware Total Orders] > 0, VAR PreviousOrders = CALCULATE([Product-Aware Total Orders], FILTER(ALL(DimDate), DimDate[full_date] >= EOMONTH(CurrentMonth, -2) + 1 && DimDate[full_date] < CurrentMonth)) RETURN IF(PreviousOrders > 0, PreviousOrders)))
+		formatString: #,##0
+		displayFolder: Monthly Comparisons
+		lineageTag: 111f46a7-b8ac-45e3-821f-abe071b0642b
+
+	measure 'Orders MoM Change' = VAR PreviousOrders = [Previous Month Orders] RETURN IF(NOT ISBLANK(PreviousOrders), DIVIDE([Product-Aware Total Orders] - PreviousOrders, PreviousOrders))
+		formatString: 0.00%
+		displayFolder: Monthly Comparisons
+		lineageTag: f846bd40-012b-4bb4-9a2a-59a592daffd3
+
+	column order_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 28ccfa95-b36c-4027-a2b8-399642c1aa2b
+		summarizeBy: none
+		sourceColumn: order_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column order_date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: d8e93419-3815-45db-a19d-58e2a561764d
+		summarizeBy: none
+		sourceColumn: order_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipping_date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 98c662eb-5cba-46da-95c8-31ca829795f7
+		summarizeBy: none
+		sourceColumn: shipping_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipping_mode_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fba0b6e0-afa5-4841-bab7-069a39123f80
+		summarizeBy: none
+		sourceColumn: shipping_mode_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column destination_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 78424cb6-e1b1-41c0-880e-60f3a4ab66ae
+		summarizeBy: none
+		sourceColumn: destination_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column customer_segment_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3b7f5b9e-2069-40bf-9d2c-51abda12d5a3
+		summarizeBy: none
+		sourceColumn: customer_segment_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column fulfillment_outcome_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2230228a-2e37-4265-b7fe-790f4a5f58a0
+		summarizeBy: none
+		sourceColumn: fulfillment_outcome_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column order_status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a122f0f6-cf6d-4ce1-b3d7-9de731c2bc58
+		summarizeBy: none
+		sourceColumn: order_status_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1545e8c0-c327-4849-9228-22ab7e9cd4fa
+		summarizeBy: sum
+		sourceColumn: order_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1bc5beef-83d3-48dc-8139-4897cbf26e26
+		summarizeBy: sum
+		sourceColumn: eligible_order_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column late_order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aa66c17f-997c-4895-83ac-f6a4f1399d4e
+		summarizeBy: sum
+		sourceColumn: late_order_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column on_schedule_order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f1f13920-d420-4728-8341-62f6f24cdd03
+		summarizeBy: sum
+		sourceColumn: on_schedule_order_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column early_order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0edfa8c8-8ab9-42fb-9d9e-60657e7c7507
+		summarizeBy: sum
+		sourceColumn: early_order_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancelled_order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e39f7b02-39f5-42c8-ac16-7eeb9969c936
+		summarizeBy: sum
+		sourceColumn: cancelled_order_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column consistent_cancelled_order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9f2fe800-3c96-45f6-a87c-147b27804b13
+		summarizeBy: sum
+		sourceColumn: consistent_cancelled_order_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column unknown_outcome_order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 37ca6212-24f5-42b9-aa70-33b95bed06ac
+		summarizeBy: sum
+		sourceColumn: unknown_outcome_order_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column conflicting_outcome_order_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 053044c9-0a63-494f-ad04-7070de26f024
+		summarizeBy: sum
+		sourceColumn: conflicting_outcome_order_count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_actual_shipping_days
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0266257a-e71e-4f3b-bdc8-5d2ffd404f87
+		summarizeBy: sum
+		sourceColumn: eligible_actual_shipping_days
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_scheduled_shipping_days
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 48a8963e-f448-460c-a3f3-751c3b06aad3
+		summarizeBy: sum
+		sourceColumn: eligible_scheduled_shipping_days
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_shipping_days_difference
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8350afaf-4160-41e6-b006-514c6d81f6e1
+		summarizeBy: sum
+		sourceColumn: eligible_shipping_days_difference
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactLogistics = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(PostgreSQL.Database("localhost:5432", "shipsense360"), "SELECT#(lf)    order_id,#(lf)    order_date,#(lf)    shipping_date,#(lf)    shipping_mode_key,#(lf)    destination_key,#(lf)    customer_segment_key,#(lf)    fulfillment_outcome_key,#(lf)    order_status_key,#(lf)    order_count,#(lf)    eligible_order_count,#(lf)    late_order_count,#(lf)    on_schedule_order_count,#(lf)    early_order_count,#(lf)    cancelled_order_count,#(lf)    consistent_cancelled_order_count,#(lf)    unknown_outcome_order_count,#(lf)    conflicting_outcome_order_count,#(lf)    eligible_actual_shipping_days,#(lf)    eligible_scheduled_shipping_days,#(lf)    eligible_shipping_days_difference#(lf)FROM mart.vw_logistics_order_base", null, [EnableFolding=true]),
+				    TypedColumns = Table.TransformColumnTypes(
+				    Source,
+				    {
+				        {"order_id", Int64.Type},
+				        {"order_date", type date},
+				        {"shipping_date", type date},
+				        {"shipping_mode_key", Int64.Type},
+				        {"destination_key", Int64.Type},
+				        {"customer_segment_key", Int64.Type},
+				        {"fulfillment_outcome_key", Int64.Type},
+				        {"order_status_key", Int64.Type},
+				        {"order_count", Int64.Type},
+				        {"eligible_order_count", Int64.Type},
+				        {"late_order_count", Int64.Type},
+				        {"on_schedule_order_count", Int64.Type},
+				        {"early_order_count", Int64.Type},
+				        {"cancelled_order_count", Int64.Type},
+				        {"consistent_cancelled_order_count", Int64.Type},
+				        {"unknown_outcome_order_count", Int64.Type},
+				        {"conflicting_outcome_order_count", Int64.Type},
+				        {"eligible_actual_shipping_days", Int64.Type},
+				        {"eligible_scheduled_shipping_days", Int64.Type},
+				        {"eligible_shipping_days_difference", Int64.Type}
+				    },
+				    "en-GB"
+				)
+				in
+				    TypedColumns
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

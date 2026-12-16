@@ -1,0 +1,10 @@
+EVALUATE
+SELECTCOLUMNS(
+    INFO.VIEW.MEASURES(),
+    "Table", [Table],
+    "Measure", [Name],
+    "Format", [FormatString],
+    "Folder", [DisplayFolder],
+    "Hidden", [IsHidden]
+)
+ORDER BY [Table], [Measure]

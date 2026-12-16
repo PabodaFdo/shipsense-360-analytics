@@ -1,0 +1,46 @@
+{
+  "name": "ShipSense 360 - Maritime Premium",
+  "dataColors": [
+    "#19D3C5",
+    "#58E1FF",
+    "#4C9AFF",
+    "#A3B8D1",
+    "#FFB454",
+    "#FF667A",
+    "#5DE2A5",
+    "#A78BFA"
+  ],
+  "background": "#102C46",
+  "foreground": "#F4F8FB",
+  "tableAccent": "#19D3C5",
+  "good": "#5DE2A5",
+  "neutral": "#FFB454",
+  "bad": "#FF667A",
+  "firstLevelElements": "#F4F8FB",
+  "secondLevelElements": "#B8C7D6",
+  "thirdLevelElements": "#49657D",
+  "fourthLevelElements": "#213F58",
+  "secondaryBackground": "#0B2239",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 30,
+      "color": "#F4F8FB"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14,
+      "color": "#F4F8FB"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#F4F8FB"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#B8C7D6"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+
+createOrReplace
+
+	ref table FactLogistics
+
+		measure 'Total Orders' = COALESCE(SUM(FactLogistics[order_count]), 0)
+			formatString: #,##0
+			displayFolder: Core KPIs
+
+		measure 'Eligible Orders' = COALESCE(SUM(FactLogistics[eligible_order_count]), 0)
+			formatString: #,##0
+			displayFolder: Core KPIs
+
+		measure 'Late Orders' = COALESCE(SUM(FactLogistics[late_order_count]), 0)
+			formatString: #,##0
+			displayFolder: Core KPIs
+
+		measure 'Late Fulfillment Rate' = DIVIDE([Late Orders], [Eligible Orders])
+			formatString: 0.00%
+			displayFolder: Core KPIs
+
+		measure 'Cancelled Orders' = COALESCE(SUM(FactLogistics[cancelled_order_count]), 0)
+			formatString: #,##0
+			displayFolder: Core KPIs
+
+		measure 'Cancellation Rate' = DIVIDE([Cancelled Orders], [Total Orders])
+			formatString: 0.00%
+			displayFolder: Core KPIs
+
+		measure 'Average Actual Shipping Days' = DIVIDE(SUM(FactLogistics[eligible_actual_shipping_days]), [Eligible Orders])
+			formatString: 0.00
+			displayFolder: Core KPIs
+
+		measure 'Average Scheduled Shipping Days' = DIVIDE(SUM(FactLogistics[eligible_scheduled_shipping_days]), [Eligible Orders])
+			formatString: 0.00
+			displayFolder: Core KPIs
+
+		measure 'Average Shipping Days Difference' = DIVIDE(SUM(FactLogistics[eligible_shipping_days_difference]), [Eligible Orders])
+			formatString: 0.00
+			displayFolder: Core KPIs
+
+		measure 'On-Schedule Rate' = DIVIDE(COALESCE(SUM(FactLogistics[on_schedule_order_count]), 0), [Eligible Orders])
+			formatString: 0.00%
+			displayFolder: Core KPIs
+
+		measure 'Early Fulfillment Rate' = DIVIDE(COALESCE(SUM(FactLogistics[early_order_count]), 0), [Eligible Orders])
+			formatString: 0.00%
+			displayFolder: Core KPIs
+
+	ref table FactCommercial
+
+		measure 'Total Order Items' = COALESCE(SUM(FactCommercial[item_count]), 0)
+			formatString: #,##0
+			displayFolder: Core KPIs
+
+		measure 'Total Quantity' = SUM(FactCommercial[quantity])
+			formatString: #,##0
+			displayFolder: Core KPIs
+
+		measure 'Recorded Line Sales' = SUM(FactCommercial[recorded_line_sales])
+			formatString: #,##0.00
+			displayFolder: Core KPIs
+
+		measure 'Recorded Discount Amount' = SUM(FactCommercial[recorded_discount_amount])
+			formatString: #,##0.00
+			displayFolder: Core KPIs
+
+		measure 'Recorded Net Amount' = SUM(FactCommercial[recorded_net_amount])
+			formatString: #,##0.00
+			displayFolder: Core KPIs
+
+		measure 'Recorded Item Profit' = SUM(FactCommercial[recorded_item_profit])
+			formatString: #,##0.00
+			displayFolder: Core KPIs

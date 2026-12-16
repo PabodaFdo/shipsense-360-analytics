@@ -1,0 +1,111 @@
+
+createOrReplace
+
+	relationship Logistics_OrderDate
+		fromColumn: FactLogistics.order_date
+		toColumn: DimDate.full_date
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship Logistics_ShippingDate
+		fromColumn: FactLogistics.shipping_date
+		toColumn: DimDate.full_date
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: false
+
+	relationship Logistics_ShippingMode
+		fromColumn: FactLogistics.shipping_mode_key
+		toColumn: DimShippingMode.shipping_mode_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Logistics_CustomerSegment
+		fromColumn: FactLogistics.customer_segment_key
+		toColumn: DimCustomerSegment.customer_segment_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Logistics_FulfillmentOutcome
+		fromColumn: FactLogistics.fulfillment_outcome_key
+		toColumn: DimFulfillmentOutcome.fulfillment_outcome_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Logistics_OrderStatus
+		fromColumn: FactLogistics.order_status_key
+		toColumn: DimOrderStatus.order_status_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Logistics_Destination
+		fromColumn: FactLogistics.destination_key
+		toColumn: DimDestination.destination_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Commercial_OrderDate
+		fromColumn: FactCommercial.order_date
+		toColumn: DimDate.full_date
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship Commercial_ShippingDate
+		fromColumn: FactCommercial.shipping_date
+		toColumn: DimDate.full_date
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: false
+
+	relationship Commercial_ShippingMode
+		fromColumn: FactCommercial.shipping_mode_key
+		toColumn: DimShippingMode.shipping_mode_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Commercial_CustomerSegment
+		fromColumn: FactCommercial.customer_segment_key
+		toColumn: DimCustomerSegment.customer_segment_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Commercial_FulfillmentOutcome
+		fromColumn: FactCommercial.fulfillment_outcome_key
+		toColumn: DimFulfillmentOutcome.fulfillment_outcome_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Commercial_OrderStatus
+		fromColumn: FactCommercial.order_status_key
+		toColumn: DimOrderStatus.order_status_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Commercial_Destination
+		fromColumn: FactCommercial.destination_key
+		toColumn: DimDestination.destination_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+
+	relationship Commercial_Product
+		fromColumn: FactCommercial.product_key
+		toColumn: DimProduct.product_key
+		fromCardinality: many
+		toCardinality: one
+		crossFilteringBehavior: oneDirection

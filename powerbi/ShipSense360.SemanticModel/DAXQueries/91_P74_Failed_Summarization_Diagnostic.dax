@@ -1,0 +1,52 @@
+
+EVALUATE
+
+VAR TargetColumns =
+    FILTER(
+        INFO.VIEW.COLUMNS(),
+        [DataCategory] <> "RowNumber"
+        &&
+        (
+            RIGHT([Name], 4) = "_key"
+            ||
+            [Name] IN {
+                "order_id",
+                "product_id",
+                "category_id",
+                "department_id"
+            }
+            ||
+            (
+                [Table] = "DimDate"
+                && [Name] IN {
+                    "Year",
+                    "Month Number",
+                    "Year Month Sort",
+                    "Day"
+                }
+            )
+        )
+    )
+
+VAR FailedIDs =
+    SELECTCOLUMNS(
+        FILTER(
+            INFO.COLUMNS(),
+            [SummarizeBy] <> 2
+        ),
+        "ColumnID", [ID]
+    )
+
+RETURN
+    SELECTCOLUMNS(
+        FILTER(
+            TargetColumns,
+            [ID] IN FailedIDs
+        ),
+        "Table", [Table],
+        "Column", [Name],
+        "Current Setting", [SummarizeBy],
+        "Required Setting", "None"
+    )
+
+ORDER BY [Table], [Column]
